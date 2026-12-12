@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly budget</title>
+<meta name="claude:search" content="A bilingual Arabic and English monthly budget and cost-of-living tracker. You enter your income, split it into spending limits per category by percentage, set a savings goal, then log each payment and see how much is left in every category. A dashboard shows spent versus limit bars, daily allowance and savings, like a personal finance or envelope budgeting app.">
+<meta name="theme-color" content="#00463c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter+Tight:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1310);--panel:light-dark(#f3f6f4,#131d19);--line:light-dark(#e2e8e4,#26332d);
+--ink:light-dark(#14201b,#eef3ef);--mute:light-dark(#5d6b65,#9aa9a2);
+--hero:#00463c;--heroink:#ffffff;--lime:#e6f5c8;--coral:#ff6f59;
+--good:light-dark(#0a8a1f,#0aac23);--warn:light-dark(#b97800,#fbb315);--bad:light-dark(#d33a2c,#ff6f59);
+--track:light-dark(#e6ece8,#24302b);--fill:light-dark(#00463c,#7fd4b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+:root[lang=ar] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight","IBM Plex Sans Arabic",sans-serif;font-weight:700;line-height:1.1;margin:0}
+:root[lang=ar] h1,:root[lang=ar] h2,:root[lang=ar] h3{font-family:"IBM Plex Sans Arabic",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;background:var(--panel);color:var(--ink)}
+button.pri{background:var(--hero);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7fd4b8;outline-offset:2px}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar + hero */
+header{background:var(--hero);color:var(--heroink)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+.brand{font-weight:700;font-size:18px;margin-inline-end:auto}
+.top button{background:rgba(255,255,255,.12);color:#fff;min-width:44px}
+.month{display:flex;align-items:center;gap:6px}
+.month span{min-width:9em;text-align:center;font-weight:600}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+nav a{color:#cfe3dc;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap}
+nav a.on{background:var(--bg);color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding-block:28px 36px}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.05}
+.hero .sub{color:var(--lime);margin:12px 0 22px;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.18);border-radius:14px;overflow:hidden}
+.figs div{background:var(--hero);padding:12px 14px}
+.figs small{display:block;color:#bcd6cd;font-size:13px}
+.figs b{font-size:clamp(17px,2.2vw,22px)}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:18px;gap:2px;background:rgba(255,255,255,.15)}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:#d8e8e2}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;background:var(--c)}
+.quick{background:var(--lime);color:#0d2a23;border-radius:18px;padding:18px;align-self:start}
+.quick h2{font-size:20px;margin-bottom:12px}
+.quick label{color:#335247}
+.quick input,.quick select{background:#fff;color:#0d2a23;border-color:#c5dba6}
+.quick .amt{font-size:28px;font-weight:700;min-height:56px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.quick button.pri{width:100%;margin-top:12px;min-height:50px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:36px;padding:0 12px;border-radius:18px;background:#fff;color:#0d2a23;font-weight:500;font-size:14px;border:1px solid #c5dba6}
+.chips button.on{background:var(--hero);color:#fff;border-color:var(--hero)}
+
+main{padding-block:28px 60px}
+section[hidden]{display:none}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+.sec-h h2{font-size:clamp(22px,3vw,30px)}
+.sec-h p{margin:0;color:var(--mute)}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;margin-bottom:10px;background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid color-mix(in srgb,var(--bad) 40%,transparent)}
+.alert.w{background:color-mix(in srgb,var(--warn) 14%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+
+/* category rows */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.cat{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.cat .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cat .h b{font-size:17px}
+.cat .pct{color:var(--mute);font-size:13px}
+.bar{height:12px;border-radius:6px;background:var(--track);margin:10px 0 8px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--fill)}
+.bar i.w{background:var(--warn)}.bar i.x{background:var(--bad)}
+.cat .f{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;white-space:nowrap}
+.tag.ok{color:var(--good)}.tag.w{color:var(--warn)}.tag.x{color:var(--bad)}
+
+/* daily chart */
+.daily{margin-top:36px}
+.chart{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);margin-top:10px}
+.chart div{flex:1;display:flex;align-items:flex-end;height:100%;cursor:default}
+.chart div i{display:block;width:100%;background:var(--fill);border-radius:4px 4px 0 0;min-height:0}
+.chart div.today i{background:var(--coral)}
+.chart div:hover i{opacity:.75}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;z-index:30;white-space:nowrap}
+
+/* payments */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filters input{flex:2 1 200px;width:auto}.filters select{flex:1 1 160px;width:auto}
+.day{margin-top:18px}
+.day h3{font-size:14px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
+.tx{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border-radius:10px;padding:10px 8px;min-height:56px;font-weight:400}
+.tx:hover{background:var(--panel)}
+.tx .m{flex:1}.tx .m small{display:block;color:var(--mute);font-size:13px}
+.tx b{font-size:17px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+
+/* plan */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.card h3{font-size:19px;margin-bottom:12px}
+.inc{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.inc button,.al button{padding:0;background:var(--panel)}
+.tot{display:flex;justify-content:space-between;font-weight:700;margin-top:10px;font-size:18px}
+.al{display:grid;grid-template-columns:minmax(0,1.5fr) 86px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.al .pin{position:relative}.al .pin input{padding-inline-end:26px}.al .pin::after{content:"%";position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.al.sav{background:color-mix(in srgb,var(--fill) 8%,transparent);border-radius:10px;padding-inline:8px;border:0;margin-bottom:6px}
+.meter{height:16px;border-radius:8px;background:var(--track);overflow:hidden;display:flex;gap:2px;margin:10px 0 6px}
+.meter i{display:block;height:100%}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:14px;color:var(--mute)}
+
+/* settings */
+.set{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.seg{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:12px}
+.seg button{flex:1;background:none}.seg button.on{background:var(--hero);color:#fff}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.crow button{padding:0}
+textarea{min-height:110px;font-size:13px;font-family:ui-monospace,monospace}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+dialog{border:0;border-radius:18px;padding:20px;width:min(440px,92vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,20,15,.5)}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:40}
+.toast button{min-height:36px;background:var(--lime);color:#0d2a23}
+.sample{background:var(--lime);color:#0d2a23;font-size:14px}
+.sample .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-block:8px;flex-wrap:wrap}
+.sample button{min-height:36px;background:#0d2a23;color:#fff}
+
+@media(max-width:600px){nav a{padding:10px 10px;font-size:15px}.al{grid-template-columns:minmax(0,1.3fr) 80px minmax(0,1fr)}.al [data-o]{white-space:nowrap;font-size:14px}}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.bar i,.meter i,.split i{transition:width .3s}}
+</style>
+</head>
+<body>
+<div class="sample" id="sample" hidden><div class="wrap"><span data-i="sampleMsg">This is sample data so you can see how it works.</span><button id="clearSample" data-i="startFresh">Start fresh</button></div></div>
+<header>
+  <div class="wrap top">
+    <div class="brand" data-i="brand">ميزانيتي</div>
+    <div class="month"><button id="prev" aria-label="Previous month">‹</button><span id="mlabel" class="num"></span><button id="next" aria-label="Next month">›</button></div>
+    <button id="lang" aria-label="Language">English</button>
+  </div>
+  <div class="wrap"><nav id="nav">
+    <a href="#dashboard" data-i="tDash">لوحة التحكم</a>
+    <a href="#payments" data-i="tPay">المدفوعات</a>
+    <a href="#plan" data-i="tPlan">الدخل والتوزيع</a>
+    <a href="#settings" data-i="tSet">الإعدادات</a>
+  </nav></div>
+</header>
+
+<section id="v-dashboard">
+  <div style="background:var(--hero);color:#fff">
+    <div class="wrap hero">
+      <div>
+        <h1 id="headline"></h1>
+        <p class="sub" id="subline"></p>
+        <div class="figs" id="figs"></div>
+        <div class="split" id="split"></div>
+        <div class="legend" id="splitLegend"></div>
+      </div>
+      <form class="quick" id="quick">
+        <h2 data-i="addPay">سجّل دفعة</h2>
+        <label><span data-i="amount">المبلغ</span><input id="qAmt" class="amt num" inputmode="decimal" autocomplete="off" placeholder="0" required></label>
+        <div class="chips" id="qChips"></div>
+        <div class="row">
+          <label><span data-i="date">التاريخ</span><input id="qDate" type="date" required></label>
+          <label><span data-i="noteL">ملاحظة</span><input id="qNote" autocomplete="off"></label>
+        </div>
+        <button class="pri" data-i="save">حفظ</button>
+      </form>
+    </div>
+  </div>
+  <main class="wrap">
+    <div id="alerts"></div>
+    <div class="sec-h"><h2 data-i="byCat">كل تصنيف: كم صرفت وكم باقي</h2><p id="catNote"></p></div>
+    <div class="cats" id="cats"></div>
+    <div class="daily">
+      <div class="sec-h"><h2 data-i="daily">صرفك اليومي هذا الشهر</h2><p id="dailyNote"></p></div>
+      <div class="chart" id="chart" role="img"></div>
+      <div class="axis num" id="axis"></div>
+    </div>
+  </main>
+</section>
+
+<section id="v-payments" hidden><main class="wrap">
+  <div class="sec-h"><h2 data-i="tPay">المدفوعات</h2><p id="payTotal" class="num"></p></div>
+  <div class="filters">
+    <input id="fq" type="search" data-ph="search" placeholder="بحث">
+    <select id="fc"></select>
+  </div>
+  <div id="list"></div>
+</main></section>
+
+<section id="v-plan" hidden><main class="wrap">
+  <div class="sec-h"><h2 data-i="planH">خطة الشهر</h2><p data-i="planP">حدد دخلك ونسبة كل مصروف في بداية الشهر</p></div>
+  <div class="grid2">
+    <div class="card">
+      <h3 data-i="income">الدخل</h3>
+      <div id="incs"></div>
+      <button class="ghost" id="addInc" data-i="addInc">+ أضف مصدر دخل</button>
+      <div class="tot"><span data-i="totalInc">إجمالي الدخل</span><span id="incTot" class="num"></span></div>
+    </div>
+    <div class="card">
+      <h3 data-i="alloc">توزيع الدخل (الحدود)</h3>
+      <div class="meter" id="meter"></div>
+      <p class="note" id="allocNote"></p>
+      <div id="als"></div>
+      <div class="presets">
+        <button class="ghost" id="pSuggest" data-i="suggest">التوزيع المقترح</button>
+        <button class="ghost" id="pCopy" data-i="copyPrev">انسخ من الشهر الماضي</button>
+      </div>
+    </div>
+  </div>
+</main></section>
+
+<section id="v-settings" hidden><main class="wrap">
+  <div class="sec-h"><h2 data-i="tSet">الإعدادات</h2></div>
+  <div class="set">
+    <div class="card">
+      <h3 data-i="language">اللغة</h3>
+      <div class="seg" id="segLang"><button data-l="ar">العربية</button><button data-l="en">English</button></div>
+      <h3 data-i="currency" style="margin-top:18px">العملة</h3>
+      <select id="cur"></select>
+    </div>
+    <div class="card">
+      <h3 data-i="cats">التصنيفات</h3>
+      <div id="crows"></div>
+      <button class="ghost" id="addCat" data-i="addCat">+ أضف تصنيف</button>
+    </div>
+    <div class="card">
+      <h3 data-i="backup">نسخة احتياطية</h3>
+      <p class="note" data-i="backupP">بياناتك محفوظة في هذا المتصفح فقط. انسخ النسخة الاحتياطية واحفظها، وتقدر تلصقها هنا لاسترجاعها.</p>
+      <textarea id="bk" spellcheck="false"></textarea>
+      <div class="btns">
+        <button id="bkCopy" data-i="copyBk">انسخ النسخة</button>
+        <button id="bkCsv" data-i="copyCsv">انسخ المدفوعات CSV</button>
+        <button id="bkLoad" class="ghost" data-i="restore">استرجع من النص</button>
+      </div>
+    </div>
+  </div>
+</main></section>
+
+<dialog id="dlg"><form method="dialog" id="dform">
+  <h3 data-i="editPay" style="margin-bottom:12px">تعديل الدفعة</h3>
+  <div style="display:grid;gap:10px">
+    <label><span data-i="amount">المبلغ</span><input id="dAmt" inputmode="decimal" class="num" required></label>
+    <label><span data-i="category">التصنيف</span><select id="dCat"></select></label>
+    <label><span data-i="date">التاريخ</span><input id="dDate" type="date" required></label>
+    <label><span data-i="noteL">ملاحظة</span><input id="dNote"></label>
+  </div>
+  <div class="btns" style="justify-content:space-between">
+    <button type="button" id="dDel" class="ghost" style="color:var(--bad)" data-i="del">حذف</button>
+    <span style="display:flex;gap:8px"><button type="button" id="dCancel" class="ghost" data-i="cancel">إلغاء</button><button class="pri" id="dSave" data-i="save">حفظ</button></span>
+  </div>
+</form></dialog>
+
+<div id="tip" class="tip" hidden></div>
+<div id="toast" class="toast" hidden><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
+
+<script>
+{
+const I18N={
+en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income & split",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
+byCat:"Each category: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All categories",planH:"This month's plan",planP:"Set your income and the share of each expense at the start of the month",
+income:"Income",addInc:"+ Add income source",totalInc:"Total income",alloc:"Split of income (limits)",suggest:"Suggested split",copyPrev:"Copy last month",
+language:"Language",currency:"Currency",cats:"Categories",addCat:"+ Add category",backup:"Backup",backupP:"Your data is stored in this browser only. Copy the backup and keep it somewhere safe; paste it here to restore.",
+copyBk:"Copy backup",copyCsv:"Copy payments as CSV",restore:"Restore from text",editPay:"Edit payment",category:"Category",del:"Delete",cancel:"Cancel",
+sampleMsg:"This is sample data so you can see how it works.",startFresh:"Start fresh",
+left:"Left to spend",spent:"Spent",inc:"Income",savGoal:"Savings goal",perDay:"a day for the rest of the month",
+headLeft:"You have {x} left to spend this month",headOver:"You are {x} over your limits this month",headNoInc:"Start by entering this month's income",
+subLeft:"That is about {d} {p}. Savings goal: {s}.",subPast:"Month closed. You saved {s} of a {g} goal.",subNoInc:"Open “Income & split” to set your income and limits.",
+legSpent:"Spent",legSav:"Savings",legLeft:"Left",legOver:"Over",
+ofLimit:"{a} of {b}",leftOf:"{x} left",over:"Over by {x}",near:"Near limit",ok:"On track",noLimit:"No limit set",
+alertOver:"{c} is over its limit by {x}.",alertNear:"{c} has used {p}% of its limit.",
+catNote:"Limits come from your income × each category's %",dailyNote:"Average {a} a day",noPay:"No payments this month yet.",
+saved:"Saved",deleted:"Payment deleted",undo:"Undo",copied:"Copied",copyFail:"Couldn't copy — select the text and copy it",restored:"Restored",badJson:"That text isn't a valid backup",
+allocated:"Allocated {a}% · savings {s}% · free {f}%",overAlloc:"Over 100% by {f}% — lower some categories",savings:"Savings",
+incName:"Source",salary:"Salary",payTotal:"{n} payments · {x}",dayTotal:"{x}",del2:"Remove",catAr:"Name (Arabic)",catEn:"Name (English)",newCat:"New category",
+cantDel:"This category has payments; move them first",today:"Today"},
+ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والتوزيع",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
+byCat:"كل تصنيف: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل التصنيفات",planH:"خطة الشهر",planP:"حدد دخلك ونسبة كل مصروف في بداية الشهر",
+income:"الدخل",addInc:"+ أضف مصدر دخل",totalInc:"إجمالي الدخل",alloc:"توزيع الدخل (الحدود)",suggest:"التوزيع المقترح",copyPrev:"انسخ من الشهر الماضي",
+language:"اللغة",currency:"العملة",cats:"التصنيفات",addCat:"+ أضف تصنيف",backup:"نسخة احتياطية",backupP:"بياناتك محفوظة في هذا المتصفح فقط. انسخ النسخة الاحتياطية واحفظها، وتقدر تلصقها هنا لاسترجاعها.",
+copyBk:"انسخ النسخة",copyCsv:"انسخ المدفوعات CSV",restore:"استرجع من النص",editPay:"تعديل الدفعة",category:"التصنيف",del:"حذف",cancel:"إلغاء",
+sampleMsg:"هذي بيانات تجريبية عشان تشوف كيف يشتغل التطبيق.",startFresh:"ابدأ من جديد",
+left:"باقي لك تصرف",spent:"صرفت",inc:"الدخل",savGoal:"هدف التوفير",perDay:"باليوم لباقي الشهر",
+headLeft:"باقي لك {x} تصرفها هذا الشهر",headOver:"تجاوزت حدودك بـ {x} هذا الشهر",headNoInc:"ابدأ بإدخال دخل هذا الشهر",
+subLeft:"يعني تقريباً {d} {p}. هدف التوفير: {s}.",subPast:"الشهر انتهى. وفّرت {s} من هدف {g}.",subNoInc:"افتح «الدخل والتوزيع» وحدد دخلك وحدود كل مصروف.",
+legSpent:"المصروف",legSav:"التوفير",legLeft:"الباقي",legOver:"تجاوز",
+ofLimit:"{a} من {b}",leftOf:"باقي {x}",over:"تجاوزت بـ {x}",near:"قريب من الحد",ok:"تمام",noLimit:"بدون حد",
+alertOver:"{c} تجاوز الحد بـ {x}.",alertNear:"{c} استهلك {p}% من حده.",
+catNote:"الحد = دخلك × نسبة التصنيف",dailyNote:"المتوسط {a} باليوم",noPay:"ما فيه مدفوعات هذا الشهر.",
+saved:"انحفظت",deleted:"انحذفت الدفعة",undo:"تراجع",copied:"تم النسخ",copyFail:"ما قدرت أنسخ — حدد النص وانسخه",restored:"تم الاسترجاع",badJson:"النص هذا مو نسخة احتياطية صحيحة",
+allocated:"موزّع {a}% · توفير {s}% · غير موزّع {f}%",overAlloc:"تعدّيت ١٠٠٪ بـ {f}% — قلّل بعض التصنيفات",savings:"التوفير",
+incName:"المصدر",salary:"الراتب",payTotal:"{n} دفعة · {x}",dayTotal:"{x}",del2:"حذف",catAr:"الاسم بالعربي",catEn:"الاسم بالإنجليزي",newCat:"تصنيف جديد",
+cantDel:"هذا التصنيف فيه مدفوعات، انقلها أول",today:"اليوم"}};
+
+const CUR={SAR:["ر.س","SAR"],AED:["د.إ","AED"],KWD:["د.ك","KWD"],OMR:["ر.ع","OMR"],BHD:["د.ب","BHD"],QAR:["ر.ق","QAR"],EGP:["ج.م","EGP"],JOD:["د.أ","JOD"],USD:["$","USD"],EUR:["€","EUR"],GBP:["£","GBP"]};
+const DEF_CATS=[
+ ["rent","السكن والإيجار","Housing & rent",30],["elec","الكهرباء والماء","Electricity & water",5],["groc","البقالة","Groceries",12],
+ ["fuel","المواصلات والبنزين","Transport & fuel",8],["tel","الجوال والإنترنت","Phone & internet",4],["food","المطاعم والقهوة","Restaurants & coffee",6],
+ ["fun","الترفيه","Entertainment",5],["shop","التسوق","Shopping",5],["health","الصحة","Health",3],["other","أخرى","Other",2]];
+const DEF_SAV=20;
+const KEY="budget.v1";
+
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayS=()=>ymd(new Date());
+const mOf=s=>s.slice(0,7);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parseNum=v=>{const s=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/[,٬\s]/g,"");const n=parseFloat(s);return isFinite(n)?n:0};
+const addM=(m,k)=>{const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-1+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+const daysIn=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo,0).getDate()};
+
+function seed(sample){
+  const cats=DEF_CATS.map(([id,ar,en])=>({id,ar,en}));
+  const alloc=Object.fromEntries(DEF_CATS.map(c=>[c[0],c[3]]));
+  const st={v:1,lang:"ar",currency:"SAR",cats,months:{},tx:[],sample:!!sample};
+  const m=mOf(todayS());
+  st.months[m]={incomes:[{id:uid(),name:"",amount:sample?12000:0}],sav:DEF_SAV,alloc};
+  if(sample){
+    const d=new Date().getDate();const mk=x=>m+"-"+pad(Math.min(x,d));
+    [[1,"rent",3600,"إيجار الشقة"],[2,"tel",230,"STC"],[3,"groc",410,"كارفور"],[4,"fuel",120,""],[5,"food",64,"قهوة"],[6,"elec",380,"فاتورة الكهرباء"],
+     [8,"fun",150,"سينما"],[9,"groc",290,"بنده"],[10,"food",185,"عشاء"],[11,"shop",320,"ملابس"],[12,"fuel",110,""],[12,"fun",120,"اشتراكات"],[13,"food",48,"قهوة"],[14,"health",90,"صيدلية"]]
+     .forEach(([day,cat,amount,note])=>st.tx.push({id:uid(),date:mk(day),cat,amount,note}));
+  }
+  return st;
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cats&&s.months&&Array.isArray(s.tx))return s}catch(e){}return null}
+let S=load()||seed(true);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view=mOf(todayS());
+
+const t=(k,o)=>{let s=(I18N[S.lang]||I18N.en)[k]??k;if(o)for(const x in o)s=s.split("{"+x+"}").join(o[x]);return s};
+const cname=c=>c?(S.lang==="ar"?(c.ar||c.en):(c.en||c.ar)):"—";
+const catBy=id=>S.cats.find(c=>c.id===id);
+const nf=()=>new Intl.NumberFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{maximumFractionDigits:2});
+const money=x=>{const c=CUR[S.currency]||[S.currency,S.currency];const n=nf().format(Math.round(x*100)/100);return S.lang==="ar"?n+" "+c[0]:c[1]+" "+n};
+const moneyR=x=>money(Math.round(x));
+
+function plan(m){
+  if(S.months[m])return S.months[m];
+  const keys=Object.keys(S.months).sort();const prev=keys.filter(k=>k<m).pop()||keys[keys.length-1];
+  const p=prev?JSON.parse(JSON.stringify(S.months[prev])):{incomes:[{id:uid(),name:"",amount:0}],sav:DEF_SAV,alloc:Object.fromEntries(DEF_CATS.map(c=>[c[0],c[3]]))};
+  if(m>mOf(todayS())&&!prev)return p;
+  S.months[m]=p;save();return p;
+}
+const incomeOf=p=>p.incomes.reduce((a,b)=>a+(+b.amount||0),0);
+const txOf=m=>S.tx.filter(x=>mOf(x.date)===m);
+function stats(m){
+  const p=plan(m),inc=incomeOf(p),tx=txOf(m),by={};
+  tx.forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amount);
+  const spent=tx.reduce((a,b)=>a+b.amount,0);
+  const savGoal=inc*(p.sav||0)/100;
+  const budget=S.cats.reduce((a,c)=>a+inc*(p.alloc[c.id]||0)/100,0);
+  return{p,inc,tx,by,spent,savGoal,budget};
+}
+
+/* ---------- language ---------- */
+function applyLang(){
+  const r=document.documentElement;r.lang=S.lang;r.dir=S.lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  document.getElementById("lang").textContent=S.lang==="ar"?"English":"العربية";
+  document.title=t("brand");
+  const rtl=S.lang==="ar";document.getElementById("prev").textContent=rtl?"›":"‹";document.getElementById("next").textContent=rtl?"‹":"›";
+}
+const monthName=m=>{const[y,mo]=m.split("-").map(Number);return new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{month:"long",year:"numeric"}).format(new Date(y,mo-1,1))};
+const dayName=s=>{const[y,mo,d]=s.split("-").map(Number);return new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{weekday:"long",day:"numeric",month:"long"}).format(new Date(y,mo-1,d))};
+
+/* ---------- dashboard ---------- */
+let qCat=null;
+function renderDash(){
+  const s=stats(view),now=todayS(),cm=mOf(now);
+  const left=s.inc-s.savGoal-s.spent;
+  const H=document.getElementById("headline"),sub=document.getElementById("subline");
+  if(!s.inc){H.textContent=t("headNoInc");sub.textContent=t("subNoInc")}
+  else if(left>=0){H.textContent=t("headLeft",{x:moneyR(left)});
+    const dleft=view===cm?daysIn(view)-new Date().getDate()+1:view>cm?daysIn(view):0;
+    sub.textContent=dleft?t("subLeft",{d:moneyR(left/dleft),p:t("perDay"),s:moneyR(s.savGoal)}):t("subPast",{s:moneyR(Math.max(0,s.inc-s.spent)),g:moneyR(s.savGoal)});}
+  else{H.textContent=t("headOver",{x:moneyR(-left)});sub.textContent=t("subLeft",{d:moneyR(0),p:t("perDay"),s:moneyR(Math.max(0,s.inc-s.spent))})}
+  document.getElementById("figs").innerHTML=[["inc",s.inc],["spent",s.spent],["savGoal",s.savGoal],["left",left]]
+    .map(([k,v])=>`<div><small>${esc(t(k))}</small><b class="num">${esc(moneyR(v))}</b></div>`).join("");
+  const avail=Math.max(0,s.inc-s.savGoal),over=Math.max(0,s.spent-avail),tot=Math.max(s.inc,s.spent)||1;
+  const parts=[["legSpent",Math.min(s.spent,avail),"#e6f5c8"],["legOver",over,"#ff6f59"],["legSav",Math.max(0,s.savGoal-over),"#7fd4b8"],["legLeft",Math.max(0,avail-s.spent),"rgba(255,255,255,.28)"]];
+  document.getElementById("split").innerHTML=parts.filter(p=>p[1]>0).map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${esc(t(p[0]))}"></i>`).join("");
+  document.getElementById("splitLegend").innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span style="--c:${p[2]}">${esc(t(p[0]))} ${esc(moneyR(p[1]))}</span>`).join("");
+
+  // quick add
+  if(!qCat||!catBy(qCat))qCat=S.cats[0]&&S.cats[0].id;
+  document.getElementById("qChips").innerHTML=S.cats.map(c=>`<button type="button" data-c="${esc(c.id)}" class="${c.id===qCat?"on":""}" aria-pressed="${c.id===qCat}">${esc(cname(c))}</button>`).join("");
+  const qd=document.getElementById("qDate");if(!qd.value||mOf(qd.value)!==view)qd.value=view===cm?now:view+"-01";
+
+  // categories
+  const al=[];
+  document.getElementById("cats").innerHTML=S.cats.map(c=>{
+    const pct=s.p.alloc[c.id]||0,lim=s.inc*pct/100,sp=s.by[c.id]||0,r=lim?sp/lim:(sp?2:0);
+    let cls="",tag;
+    if(!lim&&!sp)tag=`<span class="tag">${esc(t("noLimit"))}</span>`;
+    else if(r>1){cls="x";tag=`<span class="tag x">▲ ${esc(t("over",{x:moneyR(sp-lim)}))}</span>`;al.push(["",t("alertOver",{c:cname(c),x:moneyR(sp-lim)})])}
+    else if(r>=.8){cls="w";tag=`<span class="tag w">● ${esc(t("near"))}</span>`;al.push(["w",t("alertNear",{c:cname(c),p:Math.round(r*100)})])}
+    else tag=`<span class="tag ok">✓ ${esc(t("ok"))}</span>`;
+    return `<div class="cat"><div class="h"><b>${esc(cname(c))}</b><span class="pct num">${pct}% · ${esc(moneyR(lim))}</span></div>
+      <div class="bar" role="img" aria-label="${esc(cname(c))} ${Math.round(r*100)}%"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div>
+      <div class="f"><span class="num">${esc(t("ofLimit",{a:money(sp),b:moneyR(lim)}))}</span>${r>1?tag:`<span class="num">${esc(t("leftOf",{x:moneyR(Math.max(0,lim-sp))}))}</span>`}</div>
+      ${r>1?"":`<div class="f" style="margin-top:2px">${tag}</div>`}</div>`}).join("");
+  document.getElementById("alerts").innerHTML=al.sort((a,b)=>a[0].localeCompare(b[0])).map(a=>`<div class="alert ${a[0]}"><b>${a[0]?"●":"▲"}</b><span>${esc(a[1])}</span></div>`).join("");
+  document.getElementById("catNote").textContent=t("catNote");
+
+  // daily chart
+  const n=daysIn(view),per=Array(n).fill(0);s.tx.forEach(x=>per[+x.date.slice(8)-1]+=x.amount);
+  const mx=Math.max(...per,1),elapsed=view<cm?n:view===cm?new Date().getDate():0;
+  document.getElementById("chart").innerHTML=per.map((v,i)=>`<div data-d="${i+1}" data-v="${v}" class="${view===cm&&i+1===new Date().getDate()?"today":""}"><i style="height:${v/mx*100}%"></i></div>`).join("");
+  document.getElementById("chart").setAttribute("aria-label",t("daily"));
+  document.getElementById("axis").innerHTML=[1,Math.ceil(n/2),n].map(d=>`<span>${d}</span>`).join("");
+  document.getElementById("dailyNote").textContent=elapsed?t("dailyNote",{a:moneyR(s.spent/elapsed)}):"";
+}
+
+/* ---------- payments ---------- */
+function renderPay(){
+  const fc=document.getElementById("fc"),cv=fc.value;
+  fc.innerHTML=`<option value="">${esc(t("allCats"))}</option>`+S.cats.map(c=>`<option value="${esc(c.id)}">${esc(cname(c))}</option>`).join("");fc.value=cv;
+  const q=document.getElementById("fq").value.trim().toLowerCase();
+  const tx=txOf(view).filter(x=>(!fc.value||x.cat===fc.value)&&(!q||(x.note||"").toLowerCase().includes(q)||cname(catBy(x.cat)).toLowerCase().includes(q)))
+    .sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+  document.getElementById("payTotal").textContent=t("payTotal",{n:tx.length,x:money(tx.reduce((a,b)=>a+b.amount,0))});
+  if(!tx.length){document.getElementById("list").innerHTML=`<p class="empty">${esc(t("noPay"))}</p>`;return}
+  const g={};tx.forEach(x=>(g[x.date]=g[x.date]||[]).push(x));
+  document.getElementById("list").innerHTML=Object.keys(g).map(d=>`<div class="day"><h3><span>${esc(dayName(d))}</span><span class="num">${esc(money(g[d].reduce((a,b)=>a+b.amount,0)))}</span></h3>
+    ${g[d].map(x=>`<button class="tx" data-id="${esc(x.id)}"><span class="m">${esc(cname(catBy(x.cat)))}<small>${esc(x.note||"")}</small></span><b class="num">${esc(money(x.amount))}</b></button>`).join("")}</div>`).join("");
+}
+
+/* ---------- plan ---------- */
+function renderPlan(){
+  const p=plan(view);
+  document.getElementById("incs").innerHTML=p.incomes.map(i=>`<div class="inc" data-id="${esc(i.id)}">
+    <input data-k="name" value="${esc(i.name)}" placeholder="${esc(t("salary"))}" aria-label="${esc(t("incName"))}">
+    <input data-k="amount" class="num" inputmode="decimal" value="${i.amount||""}" placeholder="0" aria-label="${esc(t("amount"))}">
+    <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div>`).join("");
+  document.getElementById("als").innerHTML=`<div class="al sav"><b>${esc(t("savings"))}</b><span class="pin"><input data-c="__sav" class="num" inputmode="decimal" value="${p.sav||0}"></span><span class="num" data-o="__sav"></span></div>`+
+    S.cats.map(c=>`<div class="al"><span>${esc(cname(c))}</span><span class="pin"><input data-c="${esc(c.id)}" class="num" inputmode="decimal" value="${p.alloc[c.id]||0}" aria-label="${esc(cname(c))} %"></span><span class="num" data-o="${esc(c.id)}"></span></div>`).join("");
+  planTotals();
+}
+function planTotals(){
+  const p=plan(view),inc=incomeOf(p);
+  document.getElementById("incTot").textContent=money(inc);
+  const a=S.cats.reduce((x,c)=>x+(+p.alloc[c.id]||0),0),sv=+p.sav||0,f=Math.round((100-a-sv)*100)/100;
+  document.querySelectorAll("#als [data-o]").forEach(e=>{const id=e.dataset.o;e.textContent=moneyR(inc*(id==="__sav"?sv:(p.alloc[id]||0))/100)});
+  const N=document.getElementById("allocNote");N.textContent=f<0?t("overAlloc",{f:-f}):t("allocated",{a:Math.round(a*100)/100,s:sv,f});N.style.color=f<0?"var(--bad)":"";
+  const w=Math.max(100,a+sv);
+  document.getElementById("meter").innerHTML=`<i style="width:${a/w*100}%;background:var(--fill)"></i><i style="width:${sv/w*100}%;background:#7fd4b8"></i>${f<0?`<i style="width:${-f/w*100}%;background:var(--bad)"></i>`:""}`;
+}
+
+/* ---------- settings ---------- */
+function renderSet(){
+  document.querySelectorAll("#segLang button").forEach(b=>{b.classList.toggle("on",b.dataset.l===S.lang);b.setAttribute("aria-pressed",b.dataset.l===S.lang)});
+  document.getElementById("cur").innerHTML=Object.keys(CUR).map(k=>`<option value="${k}">${k} · ${CUR[k][0]}</option>`).join("");
+  document.getElementById("cur").value=S.currency;
+  document.getElementById("crows").innerHTML=S.cats.map(c=>`<div class="crow" data-id="${esc(c.id)}"><input data-k="ar" dir="rtl" value="${esc(c.ar)}" aria-label="${esc(t("catAr"))}"><input data-k="en" dir="ltr" value="${esc(c.en)}" aria-label="${esc(t("catEn"))}"><button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div>`).join("");
+  document.getElementById("bk").value=JSON.stringify(S);
+}
+
+/* ---------- shell ---------- */
+const VIEWS=["dashboard","payments","plan","settings"];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"dashboard";
+  VIEWS.forEach(x=>document.getElementById("v-"+x).hidden=x!==v);
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));}
+function render(){applyLang();document.getElementById("mlabel").textContent=monthName(view);
+  document.getElementById("sample").hidden=!S.sample;renderDash();renderPay();renderPlan();renderSet();}
+let toastT,undoFn;
+function toast(msg,undo){const T=document.getElementById("toast"),B=document.getElementById("toastBtn");
+  document.getElementById("toastMsg").textContent=msg;B.hidden=!undo;B.textContent=t("undo");undoFn=undo;T.hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>T.hidden=true,undo?6000:2200);}
+const touch=()=>{if(S.sample){S.sample=false}};
+
+document.getElementById("toastBtn").onclick=()=>{undoFn&&undoFn();document.getElementById("toast").hidden=true};
+document.getElementById("lang").onclick=()=>{S.lang=S.lang==="ar"?"en":"ar";save();render()};
+document.getElementById("prev").onclick=()=>{view=addM(view,-1);render()};
+document.getElementById("next").onclick=()=>{view=addM(view,1);render()};
+document.getElementById("clearSample").onclick=()=>{const l=S.lang,c=S.currency;S=seed(false);S.lang=l;S.currency=c;view=mOf(todayS());save();render();location.hash="#plan"};
+window.addEventListener("hashchange",route);
+
+document.getElementById("qChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;qCat=b.dataset.c;
+  document.querySelectorAll("#qChips button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)})};
+document.getElementById("quick").onsubmit=e=>{e.preventDefault();
+  const a=parseNum(document.getElementById("qAmt").value),d=document.getElementById("qDate").value;
+  if(!(a>0)||!d||!qCat){document.getElementById("qAmt").focus();return}
+  touch();const x={id:uid(),date:d,cat:qCat,amount:a,note:document.getElementById("qNote").value.trim(),ts:Date.now()};
+  S.tx.push(x);if(mOf(d)!==view)view=mOf(d);plan(view);save();
+  document.getElementById("qAmt").value="";document.getElementById("qNote").value="";render();toast(t("saved")+" · "+money(a)+" · "+cname(catBy(qCat)),()=>{S.tx=S.tx.filter(y=>y.id!==x.id);save();render()})};
+
+// chart tooltip
+const tip=document.getElementById("tip");
+document.getElementById("chart").addEventListener("pointermove",e=>{const d=e.target.closest("[data-d]");if(!d){tip.hidden=true;return}
+  tip.textContent=dayName(view+"-"+pad(d.dataset.d))+" · "+money(+d.dataset.v);tip.hidden=false;
+  tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,e.clientX-tip.offsetWidth/2))+"px";tip.style.top=(e.clientY-40)+"px"});
+document.getElementById("chart").addEventListener("pointerleave",()=>tip.hidden=true);
+
+// payments
+document.getElementById("fq").oninput=renderPay;document.getElementById("fc").onchange=renderPay;
+const dlg=document.getElementById("dlg");let editId=null;
+document.getElementById("list").onclick=e=>{const b=e.target.closest(".tx");if(!b)return;const x=S.tx.find(y=>y.id===b.dataset.id);if(!x)return;editId=x.id;
+  document.getElementById("dCat").innerHTML=S.cats.map(c=>`<option value="${esc(c.id)}">${esc(cname(c))}</option>`).join("");
+  document.getElementById("dAmt").value=x.amount;document.getElementById("dCat").value=x.cat;document.getElementById("dDate").value=x.date;document.getElementById("dNote").value=x.note||"";dlg.showModal()};
+document.getElementById("dform").onsubmit=e=>{e.preventDefault();const x=S.tx.find(y=>y.id===editId);const a=parseNum(document.getElementById("dAmt").value);
+  if(x&&a>0){touch();x.amount=a;x.cat=document.getElementById("dCat").value;x.date=document.getElementById("dDate").value||x.date;x.note=document.getElementById("dNote").value.trim();save();render();toast(t("saved"))}dlg.close()};
+document.getElementById("dCancel").onclick=()=>dlg.close();
+document.getElementById("dDel").onclick=()=>{const i=S.tx.findIndex(y=>y.id===editId);if(i<0)return;const[x]=S.tx.splice(i,1);touch();save();dlg.close();render();
+  toast(t("deleted"),()=>{S.tx.splice(i,0,x);save();render()})};
+
+// plan
+document.getElementById("incs").addEventListener("input",e=>{const r=e.target.closest(".inc");const i=plan(view).incomes.find(x=>x.id===r.dataset.id);if(!i)return;touch();
+  if(e.target.dataset.k==="name")i.name=e.target.value;else i.amount=parseNum(e.target.value);save();planTotals();renderDash()});
+document.getElementById("incs").addEventListener("click",e=>{if(e.target.dataset.k!=="rm")return;const p=plan(view);const id=e.target.closest(".inc").dataset.id;
+  p.incomes=p.incomes.filter(x=>x.id!==id);if(!p.incomes.length)p.incomes.push({id:uid(),name:"",amount:0});touch();save();render()});
+document.getElementById("addInc").onclick=()=>{plan(view).incomes.push({id:uid(),name:"",amount:0});save();renderPlan();const l=document.querySelectorAll("#incs .inc input[data-k=name]");l[l.length-1].focus()};
+document.getElementById("als").addEventListener("input",e=>{const c=e.target.dataset.c;if(!c)return;const p=plan(view);const v=Math.max(0,parseNum(e.target.value));touch();
+  if(c==="__sav")p.sav=v;else p.alloc[c]=v;save();planTotals();renderDash()});
+document.getElementById("pSuggest").onclick=()=>{const p=plan(view);p.alloc={};S.cats.forEach(c=>{const d=DEF_CATS.find(x=>x[0]===c.id);p.alloc[c.id]=d?d[3]:0});p.sav=DEF_SAV;touch();save();render()};
+document.getElementById("pCopy").onclick=()=>{const k=Object.keys(S.months).filter(x=>x<view).sort().pop();if(!k)return;const src=JSON.parse(JSON.stringify(S.months[k]));
+  src.incomes.forEach(i=>i.id=uid());S.months[view]=src;touch();save();render();toast(t("saved"))};
+
+// settings
+document.getElementById("segLang").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;save();render()};
+document.getElementById("cur").onchange=e=>{S.currency=e.target.value;save();render()};
+document.getElementById("crows").addEventListener("change",e=>{const id=e.target.closest(".crow").dataset.id;const c=catBy(id);if(!c||!e.target.dataset.k||e.target.dataset.k==="rm")return;c[e.target.dataset.k]=e.target.value.trim();save();render()});
+document.getElementById("crows").addEventListener("click",e=>{if(e.target.dataset.k!=="rm")return;const id=e.target.closest(".crow").dataset.id;
+  if(S.tx.some(x=>x.cat===id)){toast(t("cantDel"));return}S.cats=S.cats.filter(c=>c.id!==id);Object.values(S.months).forEach(m=>delete m.alloc[id]);save();render()});
+document.getElementById("addCat").onclick=()=>{const id=uid();S.cats.push({id,ar:"تصنيف جديد",en:"New category"});save();render();const r=document.querySelector(`#crows [data-id="${id}"] input`);r&&r.select()};
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){const b=document.getElementById("bk");b.value=txt;b.select();toast(t("copyFail"))}}
+document.getElementById("bkCopy").onclick=()=>copy(JSON.stringify(S));
+document.getElementById("bkCsv").onclick=()=>{const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  copy(["date,amount,currency,category,note"].concat(S.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.amount,S.currency,cname(catBy(x.cat)),x.note||""].map(v=>q(String(v))).join(","))).join("\n"))};
+document.getElementById("bkLoad").onclick=()=>{try{const s=JSON.parse(document.getElementById("bk").value);if(!s||!Array.isArray(s.cats)||!s.months||!Array.isArray(s.tx))throw 0;S=s;save();render();toast(t("restored"))}catch(e){toast(t("badJson"))}};
+
+route();render();
+}
+</script>
+</body>
+</html>
