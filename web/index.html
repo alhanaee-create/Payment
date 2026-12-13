@@ -322,7 +322,7 @@ const DEF_SAV=30;
 const DEF_CATS=[
  ["rent","السكن والإيجار","Housing & rent","needs"],["elec","الكهرباء والماء","Electricity & water","needs"],["groc","البقالة وأغراض البيت","Groceries & home supplies","needs"],
  ["fuel","المواصلات والبنزين","Transport & fuel","needs"],["tel","الجوال والإنترنت","Phone & internet","needs"],["health","الصحة","Health","needs"],
- ["food","المطاعم والقهوة","Restaurants & coffee","personal"],["fun","الترفيه","Entertainment","personal"],["shop","التسوق","Shopping","personal"],["other","أخرى","Other","personal"],
+ ["food","المطاعم والقهوة","Restaurants & coffee","needs"],["fun","الترفيه","Entertainment","needs"],["shop","التسوق","Shopping","needs"],["other","أخرى","Other","personal"],
  ["cc","سداد الكريدت كارد","Credit card payment","cards"],["inst","أقساط وبطاقات أخرى","Installments & other cards","cards"]];
 const defAlloc=()=>Object.fromEntries(DEF_GROUPS.map(g=>[g[0],g[3]]));
 const KEY="budget.v1";
@@ -341,7 +341,7 @@ function seed(sample){
   const cats=DEF_CATS.map(([id,ar,en,g])=>({id,ar,en,g}));
   const groups=DEF_GROUPS.map(([id,ar,en])=>({id,ar,en}));
   const alloc=defAlloc();
-  const st={v:2,lang:"ar",currency:"AED",groups,cats,months:{},tx:[],sample:!!sample};
+  const st={v:3,lang:"ar",currency:"AED",groups,cats,months:{},tx:[],sample:!!sample};
   const m=mOf(todayS());
   st.months[m]={incomes:[{id:uid(),name:"",amount:sample?18000:0}],sav:DEF_SAV,alloc};
   if(sample){
@@ -356,12 +356,14 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cats&&
 let S=load()||seed(true);
 if(S.currency==="SAR"&&!S.curPicked){S.currency="AED";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function migrate(st){ // v1 had a % per category; v2 budgets by group
-  if(st.groups)return st;
+  if(st.groups){ // v3: restaurants, entertainment and shopping moved to needs
+    if((st.v||2)<3){st.cats.forEach(c=>{if(["food","fun","shop"].includes(c.id)&&c.g==="personal")c.g="needs"});st.v=3}
+    return st;}
   st.groups=DEF_GROUPS.map(([id,ar,en])=>({id,ar,en}));
   st.cats.forEach(c=>{const d=DEF_CATS.find(x=>x[0]===c.id);c.g=d?d[3]:"personal";if(c.id==="groc"&&c.ar==="البقالة"){c.ar=d[1];c.en=d[2]}});
   DEF_CATS.filter(d=>d[3]==="cards"&&!st.cats.some(c=>c.id===d[0])).forEach(([id,ar,en,g])=>st.cats.push({id,ar,en,g}));
   Object.values(st.months).forEach(m=>{m.alloc=defAlloc();m.sav=DEF_SAV});
-  st.v=2;return st;
+  st.v=3;return st;
 }
 S=migrate(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
