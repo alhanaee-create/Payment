@@ -306,7 +306,7 @@ allocated:"موزّع {a}% · توفير {s}% · غير موزّع {f}%",overAll
 incName:"المصدر",salary:"الراتب",payTotal:"{n} دفعة · {x}",dayTotal:"{x}",del2:"حذف",catAr:"الاسم بالعربي",catEn:"الاسم بالإنجليزي",newCat:"تصنيف جديد",
 cantDel:"هذا التصنيف فيه مدفوعات، انقلها أول",today:"اليوم"}};
 
-const CUR={SAR:["ر.س","SAR"],AED:["د.إ","AED"],KWD:["د.ك","KWD"],OMR:["ر.ع","OMR"],BHD:["د.ب","BHD"],QAR:["ر.ق","QAR"],EGP:["ج.م","EGP"],JOD:["د.أ","JOD"],USD:["$","USD"],EUR:["€","EUR"],GBP:["£","GBP"]};
+const CUR={AED:["د.إ","AED"],SAR:["ر.س","SAR"],KWD:["د.ك","KWD"],OMR:["ر.ع","OMR"],BHD:["د.ب","BHD"],QAR:["ر.ق","QAR"],EGP:["ج.م","EGP"],JOD:["د.أ","JOD"],USD:["$","USD"],EUR:["€","EUR"],GBP:["£","GBP"]};
 const DEF_CATS=[
  ["rent","السكن والإيجار","Housing & rent",30],["elec","الكهرباء والماء","Electricity & water",5],["groc","البقالة","Groceries",12],
  ["fuel","المواصلات والبنزين","Transport & fuel",8],["tel","الجوال والإنترنت","Phone & internet",4],["food","المطاعم والقهوة","Restaurants & coffee",6],
@@ -327,19 +327,20 @@ const daysIn=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo,0).ge
 function seed(sample){
   const cats=DEF_CATS.map(([id,ar,en])=>({id,ar,en}));
   const alloc=Object.fromEntries(DEF_CATS.map(c=>[c[0],c[3]]));
-  const st={v:1,lang:"ar",currency:"SAR",cats,months:{},tx:[],sample:!!sample};
+  const st={v:1,lang:"ar",currency:"AED",cats,months:{},tx:[],sample:!!sample};
   const m=mOf(todayS());
-  st.months[m]={incomes:[{id:uid(),name:"",amount:sample?12000:0}],sav:DEF_SAV,alloc};
+  st.months[m]={incomes:[{id:uid(),name:"",amount:sample?18000:0}],sav:DEF_SAV,alloc};
   if(sample){
     const d=new Date().getDate();const mk=x=>m+"-"+pad(Math.min(x,d));
-    [[1,"rent",3600,"إيجار الشقة"],[2,"tel",230,"STC"],[3,"groc",410,"كارفور"],[4,"fuel",120,""],[5,"food",64,"قهوة"],[6,"elec",380,"فاتورة الكهرباء"],
-     [8,"fun",150,"سينما"],[9,"groc",290,"بنده"],[10,"food",185,"عشاء"],[11,"shop",320,"ملابس"],[12,"fuel",110,""],[12,"fun",120,"اشتراكات"],[13,"food",48,"قهوة"],[14,"health",90,"صيدلية"]]
+    [[1,"rent",5400,"إيجار الشقة"],[2,"tel",230,"اتصالات"],[3,"groc",410,"كارفور"],[4,"fuel",120,""],[5,"food",64,"قهوة"],[6,"elec",380,"فاتورة الكهرباء"],
+     [8,"fun",150,"سينما"],[9,"groc",290,"لولو"],[10,"food",185,"عشاء"],[11,"shop",320,"ملابس"],[12,"fuel",110,""],[12,"fun",120,"اشتراكات"],[13,"food",48,"قهوة"],[14,"health",90,"صيدلية"]]
      .forEach(([day,cat,amount,note])=>st.tx.push({id:uid(),date:mk(day),cat,amount,note}));
   }
   return st;
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cats&&s.months&&Array.isArray(s.tx))return s}catch(e){}return null}
 let S=load()||seed(true);
+if(S.currency==="SAR"&&!S.curPicked){S.currency="AED";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view=mOf(todayS());
 
@@ -489,7 +490,7 @@ document.getElementById("toastBtn").onclick=()=>{undoFn&&undoFn();document.getEl
 document.getElementById("lang").onclick=()=>{S.lang=S.lang==="ar"?"en":"ar";save();render()};
 document.getElementById("prev").onclick=()=>{view=addM(view,-1);render()};
 document.getElementById("next").onclick=()=>{view=addM(view,1);render()};
-document.getElementById("clearSample").onclick=()=>{const l=S.lang,c=S.currency;S=seed(false);S.lang=l;S.currency=c;view=mOf(todayS());save();render();location.hash="#plan"};
+document.getElementById("clearSample").onclick=()=>{const l=S.lang,c=S.currency;S=seed(false);S.lang=l;S.currency=c;S.curPicked=true;view=mOf(todayS());save();render();location.hash="#plan"};
 window.addEventListener("hashchange",route);
 
 document.getElementById("qChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;qCat=b.dataset.c;
@@ -534,7 +535,7 @@ document.getElementById("pCopy").onclick=()=>{const k=Object.keys(S.months).filt
 
 // settings
 document.getElementById("segLang").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;save();render()};
-document.getElementById("cur").onchange=e=>{S.currency=e.target.value;save();render()};
+document.getElementById("cur").onchange=e=>{S.currency=e.target.value;S.curPicked=true;save();render()};
 document.getElementById("crows").addEventListener("change",e=>{const id=e.target.closest(".crow").dataset.id;const c=catBy(id);if(!c||!e.target.dataset.k||e.target.dataset.k==="rm")return;c[e.target.dataset.k]=e.target.value.trim();save();render()});
 document.getElementById("crows").addEventListener("click",e=>{if(e.target.dataset.k!=="rm")return;const id=e.target.closest(".crow").dataset.id;
   if(S.tx.some(x=>x.cat===id)){toast(t("cantDel"));return}S.cats=S.cats.filter(c=>c.id!==id);Object.values(S.months).forEach(m=>delete m.alloc[id]);save();render()});
