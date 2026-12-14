@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monthly budget</title>
-<meta name="claude:search" content="A bilingual Arabic and English monthly budget and cost-of-living tracker. You enter your income, split it by percentage into four groups (needs, personal use, cards, savings), then log each payment to a group and see how much is left in each. A dashboard shows spent versus limit bars, daily allowance and savings, like a personal finance or envelope budgeting app.">
+<meta name="claude:search" content="A bilingual Arabic and English monthly budget and cost-of-living tracker. You enter your income, split it by percentage into four groups (needs, personal use, cards, savings), add fixed monthly installments and expenses, then log each payment to a group and see how much is left in each. A dashboard shows spent versus limit bars, daily allowance and savings, like a personal finance or envelope budgeting app.">
 <meta name="theme-color" content="#00463c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,10 +121,13 @@ section[hidden]{display:none}
 .ins .r{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.3fr) 44px;gap:8px;align-items:end}
 .ins .r button{padding:0}.ins p{margin:6px 0 0;font-size:14px;color:var(--mute)}.ins p b{color:var(--ink)}.ins.done{opacity:.6}
 .inst-card{grid-column:1/-1}
+.ins .r.fx{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr) 44px}
+@media(max-width:700px){.ins .r.fx{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}}
 @media(max-width:700px){.ins .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ins .r label:first-child{grid-column:1/3}.ins .r label:nth-child(4){grid-column:1/3}.ins .r button{grid-row:1;grid-column:3}}
 .fixed{background:var(--panel);border-radius:12px;padding:6px 12px 8px;margin-bottom:8px}
 .inc button,.al button{padding:0;background:var(--panel)}
-.tot{display:flex;justify-content:space-between;font-weight:700;margin-top:10px;font-size:18px}
+.tot{display:flex;gap:12px;justify-content:space-between;font-weight:700;margin-top:10px;font-size:18px}
+.tot .num{white-space:nowrap}
 .al{display:grid;grid-template-columns:minmax(0,1.5fr) 86px minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .al .pin{position:relative}.al .pin input{padding-inline-end:26px}.al .pin::after{content:"%";position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .al small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
@@ -167,7 +170,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
   <div class="wrap"><nav id="nav">
     <a href="#dashboard" data-i="tDash">لوحة التحكم</a>
     <a href="#payments" data-i="tPay">المدفوعات</a>
-    <a href="#plan" data-i="tPlan">الدخل والتوزيع والأقساط</a>
+    <a href="#plan" data-i="tPlan">الدخل والأقساط والثابتة</a>
     <a href="#settings" data-i="tSet">الإعدادات</a>
   </nav></div>
 </header>
@@ -216,7 +219,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
 </main></section>
 
 <section id="v-plan" hidden><main class="wrap">
-  <div class="sec-h"><h2 data-i="planH">الدخل والتوزيع والأقساط الشهرية الثابتة</h2><p data-i="planP">الدخل والأقساط ثابتة كل شهر: تدخلها مرة وحدة وتنحسب كل شهر</p></div>
+  <div class="sec-h"><h2 data-i="planH">الدخل والتوزيع والأقساط والمصروفات الثابتة</h2><p data-i="planP">الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر</p></div>
   <div class="grid2">
     <div class="card">
       <h3 data-i="income">الدخل</h3>
@@ -240,6 +243,13 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
       <div id="insts"></div>
       <button class="ghost" id="addInst" data-i="addInst">+ أضف قسط</button>
       <div class="tot"><span id="instTotL"></span><span id="instTot" class="num"></span></div>
+    </div>
+    <div class="card inst-card">
+      <h3 data-i="fxH">المصروفات الثابتة</h3>
+      <p class="note" data-i="fxP">مصاريف تتكرر كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها كل شهر من مجموعتها.</p>
+      <div id="fxs"></div>
+      <button class="ghost" id="addFx" data-i="addFx">+ أضف مصروف ثابت</button>
+      <div class="tot"><span data-i="fxTot">المصروفات الثابتة هذا الشهر</span><span id="fxTot" class="num"></span></div>
     </div>
   </div>
 </main></section>
@@ -290,8 +300,8 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
 <script>
 {
 const I18N={
-en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income, split & installments",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
-byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split & fixed monthly installments",planP:"Income and installments are fixed: enter them once and they count every month",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments this month",inclInst:"incl. {x} installments",newInst:"New installment",
+en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income & fixed costs",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
+byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split, installments & fixed expenses",planP:"Enter income, installments and fixed expenses once and they count every month",fxH:"Fixed expenses",fxP:"Costs that repeat every month for the same amount, like a household allowance. Taken from their group automatically every month.",addFx:"+ Add fixed expense",fxTot:"Fixed expenses this month",fxName:"Expense",fxKind:"Fixed expense",fxDel:"Fixed expense deleted",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments & expenses this month",inclInst:"incl. {x} fixed",newInst:"New installment",
 income:"Income",addInc:"+ Add income source",totalInc:"Total income",alloc:"Split of income (limits)",suggest:"Suggested split",copyPrev:"Copy last month",
 language:"Language",currency:"Currency",cats:"Categories",addCat:"+ Add category",backup:"Backup",backupP:"Your data is stored in this browser only. Copy the backup and keep it somewhere safe; paste it here to restore.",
 copyBk:"Copy backup",copyCsv:"Copy payments as CSV",restore:"Restore from text",editPay:"Edit payment",category:"Category",del:"Delete",cancel:"Cancel",
@@ -307,8 +317,8 @@ saved:"Saved",deleted:"Payment deleted",instDel:"Installment deleted",undo:"Undo
 allocated:"Allocated {a}% · savings {s}% · free {f}%",overAlloc:"Over 100% by {f}% — lower some groups",savings:"Savings",
 incName:"Source",salary:"Salary",payTotal:"{n} payments · {x}",dayTotal:"{x}",del2:"Remove",catAr:"Name (Arabic)",catEn:"Name (English)",newCat:"New category",
 cantDel:"This category has payments; move them first",today:"Today"},
-ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والتوزيع والأقساط",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
-byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط الشهرية الثابتة",planP:"الدخل والأقساط ثابتة كل شهر: تدخلها مرة وحدة وتنحسب كل شهر",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط الثابتة هذا الشهر",inclInst:"منها أقساط {x}",newInst:"قسط جديد",
+ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والأقساط والثابتة",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
+byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط والمصروفات الثابتة",planP:"الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر",fxH:"المصروفات الثابتة",fxP:"مصاريف تتكرر كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها كل شهر من مجموعتها.",addFx:"+ أضف مصروف ثابت",fxTot:"المصروفات الثابتة هذا الشهر",fxName:"المصروف",fxKind:"مصروف ثابت",fxDel:"انحذف المصروف الثابت",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط والمصروفات الثابتة هذا الشهر",inclInst:"منها ثابت {x}",newInst:"قسط جديد",
 income:"الدخل",addInc:"+ أضف مصدر دخل",totalInc:"إجمالي الدخل",alloc:"توزيع الدخل (الحدود)",suggest:"التوزيع المقترح",copyPrev:"انسخ من الشهر الماضي",
 language:"اللغة",currency:"العملة",cats:"التصنيفات",addCat:"+ أضف تصنيف",backup:"نسخة احتياطية",backupP:"بياناتك محفوظة في هذا المتصفح فقط. انسخ النسخة الاحتياطية واحفظها، وتقدر تلصقها هنا لاسترجاعها.",
 copyBk:"انسخ النسخة",copyCsv:"انسخ المدفوعات CSV",restore:"استرجع من النص",editPay:"تعديل الدفعة",category:"التصنيف",del:"حذف",cancel:"إلغاء",
@@ -349,12 +359,13 @@ const daysIn=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo,0).ge
 const defGroups=()=>DEF_GROUPS.map(([id,ar,en])=>({id,ar,en}));
 
 function seed(sample){
-  const st={v:4,lang:"ar",currency:"AED",groups:defGroups(),months:{},tx:[],inst:[],sample:!!sample};
+  const st={v:4,lang:"ar",currency:"AED",groups:defGroups(),months:{},tx:[],inst:[],fixed:[],sample:!!sample};
   const m=mOf(todayS());
   st.months[m]={incomes:[{id:uid(),name:"",amount:sample?18000:0}],sav:DEF_SAV,alloc:defAlloc()};
   if(sample){
     const d=new Date().getDate();const mk=x=>m+"-"+pad(Math.min(x,d));
     st.inst=[{id:uid(),name:"قسط السيارة",amount:1500,g:"cards",start:m,end:addM(m,17)},{id:uid(),name:"قسط الجوال",amount:250,g:"cards",start:addM(m,-10),end:addM(m,2)}];
+    st.fixed=[{id:uid(),name:"مصروف البيت",amount:1500,g:"needs",start:m}];
     [[1,"needs",5400,"إيجار الشقة"],[1,SAV,3000,"تحويل للتوفير"],[2,"needs",230,"اتصالات"],[3,"needs",410,"كارفور"],[4,"needs",120,"بنزين"],[5,"personal",64,"قهوة"],[6,"needs",380,"فاتورة الكهرباء"],
      [8,"personal",150,"سينما"],[9,"needs",290,"لولو"],[10,"personal",185,"عشاء"],[12,"needs",110,"بنزين"],[13,"personal",48,"قهوة"],[14,"needs",90,"صيدلية"]]
      .forEach(([day,g,amount,note])=>st.tx.push({id:uid(),date:mk(day),g,amount,note}));
@@ -365,6 +376,7 @@ function seed(sample){
 function migrate(st){
   if(!st.groups)st.groups=defGroups();
   if(!Array.isArray(st.inst))st.inst=[];
+  if(!Array.isArray(st.fixed))st.fixed=[];
   DEF_GROUPS.forEach(([id,ar,en])=>{if(!st.groups.some(g=>g.id===id))st.groups.push({id,ar,en})});
   st.groups=st.groups.filter(g=>DEF_GROUPS.some(d=>d[0]===g.id));
   if((st.v||1)<4){
@@ -408,10 +420,12 @@ const incomeOf=p=>p.incomes.reduce((a,b)=>a+(+b.amount||0),0);
 const txOf=m=>S.tx.filter(x=>mOf(x.date)===m);
 const mDiff=(a,b)=>{const[y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number);return(y2-y1)*12+(m2-m1)};
 const instOf=m=>S.inst.filter(i=>i.end&&(+i.amount>0)&&(!i.start||i.start<=m)&&m<=i.end);
+const fxOf=m=>S.fixed.filter(f=>(+f.amount>0)&&(!f.start||f.start<=m));
+const fixedOf=m=>instOf(m).concat(fxOf(m));
 function stats(m){
   const p=plan(m),inc=incomeOf(p),tx=txOf(m),by={};
   tx.forEach(x=>by[x.g]=(by[x.g]||0)+x.amount);
-  const ins=instOf(m),byI={};ins.forEach(i=>{byI[i.g]=(byI[i.g]||0)+(+i.amount);by[i.g]=(by[i.g]||0)+(+i.amount)});
+  const ins=fixedOf(m),byI={};ins.forEach(i=>{byI[i.g]=(byI[i.g]||0)+(+i.amount);by[i.g]=(by[i.g]||0)+(+i.amount)});
   const spent=tx.filter(x=>x.g!==SAV).reduce((a,b)=>a+b.amount,0)+ins.filter(i=>i.g!==SAV).reduce((a,b)=>a+(+b.amount),0);
   const savGoal=inc*(+p.sav||0)/100,saved=by[SAV]||0;
   return{p,inc,tx,by,byI,ins,spent,savGoal,saved};
@@ -489,8 +503,8 @@ function renderPay(){
   const tx=txOf(view).filter(x=>(!fc.value||x.g===fc.value)&&(!q||(x.note||"").toLowerCase().includes(q)||cname(grpBy(x.g)).toLowerCase().includes(q)))
     .sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
   document.getElementById("payTotal").textContent=t("payTotal",{n:tx.length,x:money(tx.reduce((a,b)=>a+b.amount,0))});
-  const ins=instOf(view).filter(i=>!fc.value||i.g===fc.value);
-  const fixed=ins.length?`<div class="day fixed"><h3><span>${esc(t("fixedH"))}</span><span class="num">${esc(money(ins.reduce((a,b)=>a+(+b.amount),0)))}</span></h3>${ins.map(i=>`<a class="tx" href="#plan"><span class="m">${esc(i.name||t("instName"))}<small>${esc(cname(grpBy(i.g)))} · ${esc(t("instEnds",{m:monthName(i.end)}))}</small></span><b class="num">${esc(money(+i.amount))}</b></a>`).join("")}</div>`:"";
+  const ins=fixedOf(view).filter(i=>!fc.value||i.g===fc.value);
+  const fixed=ins.length?`<div class="day fixed"><h3><span>${esc(t("fixedH"))}</span><span class="num">${esc(money(ins.reduce((a,b)=>a+(+b.amount),0)))}</span></h3>${ins.map(i=>`<a class="tx" href="#plan"><span class="m">${esc(i.name||t(i.end?"instName":"fxName"))}<small>${esc(cname(grpBy(i.g)))} · ${esc(i.end?t("instEnds",{m:monthName(i.end)}):t("fxKind"))}</small></span><b class="num">${esc(money(+i.amount))}</b></a>`).join("")}</div>`:"";
   if(!tx.length){document.getElementById("list").innerHTML=fixed+`<p class="empty">${esc(t("noPay"))}</p>`;return}
   const d={};tx.forEach(x=>(d[x.date]=d[x.date]||[]).push(x));
   document.getElementById("list").innerHTML=fixed+Object.keys(d).map(k=>`<div class="day"><h3><span>${esc(dayName(k))}</span><span class="num">${esc(money(d[k].reduce((a,b)=>a+b.amount,0)))}</span></h3>
@@ -505,7 +519,7 @@ function renderPlan(){
     <input data-k="amount" class="num" inputmode="decimal" value="${i.amount||""}" placeholder="0" aria-label="${esc(t("amount"))}">
     <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div>`).join("");
   document.getElementById("als").innerHTML=S.groups.map(g=>`<div class="al${g.id===SAV?" sav":""}"><b>${esc(cname(g))}</b><span class="pin"><input data-c="${esc(g.id)}" class="num" inputmode="decimal" value="${pctOf(p,g.id)}" aria-label="${esc(cname(g))} %"></span><span class="num" data-o="${esc(g.id)}"></span></div>`).join("");
-  renderInst();
+  renderInst();renderFx();
   planTotals();
 }
 function instInfo(i){
@@ -525,6 +539,16 @@ function renderInst(){
     <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div><p data-info>${instInfo(i)}</p></div>`).join("");
   instTotal();
 }
+function renderFx(){
+  const go=S.groups.filter(g=>g.id!==SAV);
+  document.getElementById("fxs").innerHTML=S.fixed.map(f=>`<div class="ins" data-id="${esc(f.id)}"><div class="r fx">
+    <label><span>${esc(t("fxName"))}</span><input data-k="name" value="${esc(f.name)}"></label>
+    <label><span>${esc(t("instAmt"))}</span><input data-k="amount" class="num" inputmode="decimal" value="${f.amount||""}" placeholder="0"></label>
+    <label><span>${esc(t("group"))}</span><select data-k="g">${go.map(g=>`<option value="${esc(g.id)}" ${g.id===f.g?"selected":""}>${esc(cname(g))}</option>`).join("")}</select></label>
+    <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div></div>`).join("");
+  fxTotal();
+}
+function fxTotal(){document.getElementById("fxTot").textContent=money(fxOf(view).reduce((a,b)=>a+(+b.amount),0))}
 function instTotal(){
   document.getElementById("instTotL").textContent=t("instTot");
   document.getElementById("instTot").textContent=money(instOf(view).reduce((a,b)=>a+(+b.amount),0));
@@ -620,6 +644,16 @@ insEl.addEventListener("click",e=>{if(e.target.dataset.k!=="rm")return;const r=e
   const[x]=S.inst.splice(idx,1);touch();save();render();toast(t("instDel"),()=>{S.inst.splice(idx,0,x);save();render()})});
 document.getElementById("addInst").onclick=()=>{S.inst.push({id:uid(),name:"",amount:0,g:"cards",start:view,end:addM(view,11)});touch();save();renderPlan();
   const l=insEl.querySelectorAll("input[data-k=name]");l[l.length-1].focus()};
+
+// fixed expenses
+const fxEl=document.getElementById("fxs");
+function fxEdit(e){const r=e.target.closest(".ins"),k=e.target.dataset.k;if(!r||!k||k==="rm")return;const f=S.fixed.find(x=>x.id===r.dataset.id);if(!f)return;touch();
+  if(k==="amount")f.amount=parseNum(e.target.value);else f[k]=e.target.value;save();fxTotal();renderDash();renderPay()}
+fxEl.addEventListener("input",fxEdit);fxEl.addEventListener("change",fxEdit);
+fxEl.addEventListener("click",e=>{if(e.target.dataset.k!=="rm")return;const r=e.target.closest(".ins");const idx=S.fixed.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
+  const[x]=S.fixed.splice(idx,1);touch();save();render();toast(t("fxDel"),()=>{S.fixed.splice(idx,0,x);save();render()})});
+document.getElementById("addFx").onclick=()=>{S.fixed.push({id:uid(),name:"",amount:0,g:"needs",start:view});touch();save();renderPlan();
+  const l=fxEl.querySelectorAll("input[data-k=name]");l[l.length-1].focus()};
 
 // settings
 document.getElementById("segLang").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;save();render()};
