@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monthly budget</title>
-<meta name="claude:search" content="A bilingual Arabic and English monthly budget and cost-of-living tracker. You enter your income, split it into spending limits per category by percentage, set a savings goal, then log each payment and see how much is left in every category. A dashboard shows spent versus limit bars, daily allowance and savings, like a personal finance or envelope budgeting app.">
+<meta name="claude:search" content="A bilingual Arabic and English monthly budget and cost-of-living tracker. You enter your income, split it by percentage into four groups (needs, personal use, cards, savings), then log each payment to a group and see how much is left in each. A dashboard shows spent versus limit bars, daily allowance and savings, like a personal finance or envelope budgeting app.">
 <meta name="theme-color" content="#00463c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,10 +73,11 @@ section[hidden]{display:none}
 .alert.w{background:color-mix(in srgb,var(--warn) 14%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
 
 /* category rows */
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
 .cat{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
-.cat .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cat .h{display:flex;justify-content:space-between;gap:4px 8px;align-items:baseline;flex-wrap:wrap}
 .cat .h b{font-size:17px}
+.cat.savc{background:color-mix(in srgb,#7fd4b8 14%,var(--bg))}.savc .bar i{background:#2f9e7f}
 .cat .pct{color:var(--mute);font-size:13px}
 .bar{height:12px;border-radius:6px;background:var(--track);margin:10px 0 8px;overflow:hidden;position:relative}
 .bar i{display:block;height:100%;border-radius:6px;background:var(--fill)}
@@ -241,9 +242,6 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
     <div class="card">
       <h3 data-i="groups">المجموعات</h3>
       <div id="grows"></div>
-      <h3 data-i="cats" style="margin-top:18px">التصنيفات</h3>
-      <div id="crows"></div>
-      <button class="ghost" id="addCat" data-i="addCat">+ أضف تصنيف</button>
     </div>
     <div class="card">
       <h3 data-i="backup">نسخة احتياطية</h3>
@@ -262,7 +260,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
   <h3 data-i="editPay" style="margin-bottom:12px">تعديل الدفعة</h3>
   <div style="display:grid;gap:10px">
     <label><span data-i="amount">المبلغ</span><input id="dAmt" inputmode="decimal" class="num" required></label>
-    <label><span data-i="category">التصنيف</span><select id="dCat"></select></label>
+    <label><span data-i="group">المجموعة</span><select id="dCat"></select></label>
     <label><span data-i="date">التاريخ</span><input id="dDate" type="date" required></label>
     <label><span data-i="noteL">ملاحظة</span><input id="dNote"></label>
   </div>
@@ -279,7 +277,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
 {
 const I18N={
 en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income & split",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
-byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All categories",planH:"This month's plan",planP:"Set your income and the share of each expense at the start of the month",
+byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"This month's plan",planP:"Set your income and the share of each expense at the start of the month",
 income:"Income",addInc:"+ Add income source",totalInc:"Total income",alloc:"Split of income (limits)",suggest:"Suggested split",copyPrev:"Copy last month",
 language:"Language",currency:"Currency",cats:"Categories",addCat:"+ Add category",backup:"Backup",backupP:"Your data is stored in this browser only. Copy the backup and keep it somewhere safe; paste it here to restore.",
 copyBk:"Copy backup",copyCsv:"Copy payments as CSV",restore:"Restore from text",editPay:"Edit payment",category:"Category",del:"Delete",cancel:"Cancel",
@@ -290,13 +288,13 @@ subLeft:"That is about {d} {p}. Savings goal: {s}.",subPast:"Month closed. You s
 legSpent:"Spent",legSav:"Savings",legLeft:"Left",legOver:"Over",
 ofLimit:"{a} of {b}",leftOf:"{x} left",over:"Over by {x}",near:"Near limit",ok:"On track",noLimit:"No limit set",
 alertOver:"{c} is over its limit by {x}.",alertNear:"{c} has used {p}% of its limit.",
-catNote:"Limits come from your income × each group's %",groups:"Groups",group:"Group",dailyNote:"Average {a} a day",noPay:"No payments this month yet.",
+catNote:"Limit = your income × the group's %. Log money you put aside under Savings.",groups:"Groups",group:"Group",dailyNote:"Average {a} a day",noPay:"No payments this month yet.",
 saved:"Saved",deleted:"Payment deleted",undo:"Undo",copied:"Copied",copyFail:"Couldn't copy — select the text and copy it",restored:"Restored",badJson:"That text isn't a valid backup",
 allocated:"Allocated {a}% · savings {s}% · free {f}%",overAlloc:"Over 100% by {f}% — lower some groups",savings:"Savings",
 incName:"Source",salary:"Salary",payTotal:"{n} payments · {x}",dayTotal:"{x}",del2:"Remove",catAr:"Name (Arabic)",catEn:"Name (English)",newCat:"New category",
 cantDel:"This category has payments; move them first",today:"Today"},
 ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والتوزيع",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
-byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل التصنيفات",planH:"خطة الشهر",planP:"حدد دخلك ونسبة كل مصروف في بداية الشهر",
+byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"خطة الشهر",planP:"حدد دخلك ونسبة كل مصروف في بداية الشهر",
 income:"الدخل",addInc:"+ أضف مصدر دخل",totalInc:"إجمالي الدخل",alloc:"توزيع الدخل (الحدود)",suggest:"التوزيع المقترح",copyPrev:"انسخ من الشهر الماضي",
 language:"اللغة",currency:"العملة",cats:"التصنيفات",addCat:"+ أضف تصنيف",backup:"نسخة احتياطية",backupP:"بياناتك محفوظة في هذا المتصفح فقط. انسخ النسخة الاحتياطية واحفظها، وتقدر تلصقها هنا لاسترجاعها.",
 copyBk:"انسخ النسخة",copyCsv:"انسخ المدفوعات CSV",restore:"استرجع من النص",editPay:"تعديل الدفعة",category:"التصنيف",del:"حذف",cancel:"إلغاء",
@@ -307,24 +305,22 @@ subLeft:"يعني تقريباً {d} {p}. هدف التوفير: {s}.",subPast:"
 legSpent:"المصروف",legSav:"التوفير",legLeft:"الباقي",legOver:"تجاوز",
 ofLimit:"{a} من {b}",leftOf:"باقي {x}",over:"تجاوزت بـ {x}",near:"قريب من الحد",ok:"تمام",noLimit:"بدون حد",
 alertOver:"{c} تجاوز الحد بـ {x}.",alertNear:"{c} استهلك {p}% من حده.",
-catNote:"الحد = دخلك × نسبة المجموعة",groups:"المجموعات",group:"المجموعة",dailyNote:"المتوسط {a} باليوم",noPay:"ما فيه مدفوعات هذا الشهر.",
+catNote:"الحد = دخلك × نسبة المجموعة. سجّل المبلغ اللي تحطه على جنب في «التوفير».",groups:"المجموعات",group:"المجموعة",dailyNote:"المتوسط {a} باليوم",noPay:"ما فيه مدفوعات هذا الشهر.",
 saved:"انحفظت",deleted:"انحذفت الدفعة",undo:"تراجع",copied:"تم النسخ",copyFail:"ما قدرت أنسخ — حدد النص وانسخه",restored:"تم الاسترجاع",badJson:"النص هذا مو نسخة احتياطية صحيحة",
 allocated:"موزّع {a}% · توفير {s}% · غير موزّع {f}%",overAlloc:"تعدّيت ١٠٠٪ بـ {f}% — قلّل بعض المجموعات",savings:"التوفير",
 incName:"المصدر",salary:"الراتب",payTotal:"{n} دفعة · {x}",dayTotal:"{x}",del2:"حذف",catAr:"الاسم بالعربي",catEn:"الاسم بالإنجليزي",newCat:"تصنيف جديد",
 cantDel:"هذا التصنيف فيه مدفوعات، انقلها أول",today:"اليوم"}};
 
 const CUR={AED:["د.إ","AED"],SAR:["ر.س","SAR"],KWD:["د.ك","KWD"],OMR:["ر.ع","OMR"],BHD:["د.ب","BHD"],QAR:["ر.ق","QAR"],EGP:["ج.م","EGP"],JOD:["د.أ","JOD"],USD:["$","USD"],EUR:["€","EUR"],GBP:["£","GBP"]};
+// The four budget groups. "savings" uses plan.sav; the others use plan.alloc[id].
 const DEF_GROUPS=[
  ["needs","الاحتياجات وفواتير السكن","Needs & housing bills",55],
  ["personal","الاستخدامات الشخصية","Personal use",5],
- ["cards","البطاقات والكريدت كارد","Cards & credit card",10]];
+ ["cards","البطاقات والكريدت كارد","Cards & credit card",10],
+ ["savings","التوفير","Savings",30]];
+const SAV="savings";
 const DEF_SAV=30;
-const DEF_CATS=[
- ["rent","السكن والإيجار","Housing & rent","needs"],["elec","الكهرباء والماء","Electricity & water","needs"],["groc","البقالة وأغراض البيت","Groceries & home supplies","needs"],
- ["fuel","المواصلات والبنزين","Transport & fuel","needs"],["tel","الجوال والإنترنت","Phone & internet","needs"],["health","الصحة","Health","needs"],
- ["food","المطاعم والقهوة","Restaurants & coffee","needs"],["fun","الترفيه","Entertainment","needs"],["shop","التسوق","Shopping","needs"],["other","أخرى","Other","personal"],
- ["cc","سداد الكريدت كارد","Credit card payment","cards"],["inst","أقساط وبطاقات أخرى","Installments & other cards","cards"]];
-const defAlloc=()=>Object.fromEntries(DEF_GROUPS.map(g=>[g[0],g[3]]));
+const defAlloc=()=>Object.fromEntries(DEF_GROUPS.filter(g=>g[0]!==SAV).map(g=>[g[0],g[3]]));
 const KEY="budget.v1";
 
 const pad=n=>String(n).padStart(2,"0");
@@ -336,45 +332,50 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const parseNum=v=>{const s=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/[,٬\s]/g,"");const n=parseFloat(s);return isFinite(n)?n:0};
 const addM=(m,k)=>{const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-1+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
 const daysIn=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo,0).getDate()};
+const defGroups=()=>DEF_GROUPS.map(([id,ar,en])=>({id,ar,en}));
 
 function seed(sample){
-  const cats=DEF_CATS.map(([id,ar,en,g])=>({id,ar,en,g}));
-  const groups=DEF_GROUPS.map(([id,ar,en])=>({id,ar,en}));
-  const alloc=defAlloc();
-  const st={v:3,lang:"ar",currency:"AED",groups,cats,months:{},tx:[],sample:!!sample};
+  const st={v:4,lang:"ar",currency:"AED",groups:defGroups(),months:{},tx:[],sample:!!sample};
   const m=mOf(todayS());
-  st.months[m]={incomes:[{id:uid(),name:"",amount:sample?18000:0}],sav:DEF_SAV,alloc};
+  st.months[m]={incomes:[{id:uid(),name:"",amount:sample?18000:0}],sav:DEF_SAV,alloc:defAlloc()};
   if(sample){
     const d=new Date().getDate();const mk=x=>m+"-"+pad(Math.min(x,d));
-    [[1,"rent",5400,"إيجار الشقة"],[2,"tel",230,"اتصالات"],[3,"groc",410,"كارفور"],[4,"fuel",120,""],[5,"food",64,"قهوة"],[6,"elec",380,"فاتورة الكهرباء"],
-     [8,"fun",150,"سينما"],[9,"groc",290,"لولو"],[10,"food",185,"عشاء"],[7,"cc",1200,"سداد البطاقة"],[11,"shop",120,"ملابس"],[12,"fuel",110,""],[12,"fun",120,"اشتراكات"],[13,"food",48,"قهوة"],[14,"health",90,"صيدلية"]]
-     .forEach(([day,cat,amount,note])=>st.tx.push({id:uid(),date:mk(day),cat,amount,note}));
+    [[1,"needs",5400,"إيجار الشقة"],[1,SAV,3000,"تحويل للتوفير"],[2,"needs",230,"اتصالات"],[3,"needs",410,"كارفور"],[4,"needs",120,"بنزين"],[5,"personal",64,"قهوة"],[6,"needs",380,"فاتورة الكهرباء"],
+     [7,"cards",1200,"سداد البطاقة"],[8,"personal",150,"سينما"],[9,"needs",290,"لولو"],[10,"personal",185,"عشاء"],[12,"needs",110,"بنزين"],[13,"personal",48,"قهوة"],[14,"needs",90,"صيدلية"]]
+     .forEach(([day,g,amount,note])=>st.tx.push({id:uid(),date:mk(day),g,amount,note}));
   }
   return st;
 }
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cats&&s.months&&Array.isArray(s.tx))return s}catch(e){}return null}
-let S=load()||seed(true);
-if(S.currency==="SAR"&&!S.curPicked){S.currency="AED";try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function migrate(st){ // v1 had a % per category; v2 budgets by group
-  if(st.groups){ // v3: restaurants, entertainment and shopping moved to needs
-    if((st.v||2)<3){st.cats.forEach(c=>{if(["food","fun","shop"].includes(c.id)&&c.g==="personal")c.g="needs"});st.v=3}
-    return st;}
-  st.groups=DEF_GROUPS.map(([id,ar,en])=>({id,ar,en}));
-  st.cats.forEach(c=>{const d=DEF_CATS.find(x=>x[0]===c.id);c.g=d?d[3]:"personal";if(c.id==="groc"&&c.ar==="البقالة"){c.ar=d[1];c.en=d[2]}});
-  DEF_CATS.filter(d=>d[3]==="cards"&&!st.cats.some(c=>c.id===d[0])).forEach(([id,ar,en,g])=>st.cats.push({id,ar,en,g}));
-  Object.values(st.months).forEach(m=>{m.alloc=defAlloc();m.sav=DEF_SAV});
-  st.v=3;return st;
+// Older saves had categories inside groups; now every payment belongs straight to a group.
+function migrate(st){
+  if(!st.groups)st.groups=defGroups();
+  DEF_GROUPS.forEach(([id,ar,en])=>{if(!st.groups.some(g=>g.id===id))st.groups.push({id,ar,en})});
+  st.groups=st.groups.filter(g=>DEF_GROUPS.some(d=>d[0]===g.id));
+  if((st.v||1)<4){
+    const OLD={rent:"needs",elec:"needs",groc:"needs",fuel:"needs",tel:"needs",health:"needs",food:"needs",fun:"needs",shop:"needs",other:"personal",cc:"cards",inst:"cards"};
+    const cats=st.cats||[];
+    st.tx.forEach(x=>{if(x.g)return;const c=cats.find(k=>k.id===x.cat);
+      x.g=(c&&c.g)||OLD[x.cat]||"personal";
+      if(c&&!x.note)x.note=(st.lang==="en"?(c.en||c.ar):(c.ar||c.en))||"";
+      delete x.cat});
+    if(!st.groups.length||(st.v||1)<2)Object.values(st.months).forEach(m=>{m.alloc=defAlloc();m.sav=DEF_SAV});
+    delete st.cats;st.v=4;
+  }
+  Object.values(st.months).forEach(m=>{m.alloc=m.alloc||{};for(const k in m.alloc)if(!DEF_GROUPS.some(d=>d[0]===k&&k!==SAV))delete m.alloc[k]});
+  return st;
 }
-S=migrate(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.months&&Array.isArray(s.tx))return s}catch(e){}return null}
+let S=load()||seed(true);
+if(S.currency==="SAR"&&!S.curPicked)S.currency="AED";
+S=migrate(S);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+save();
 let view=mOf(todayS());
 
 const t=(k,o)=>{let s=(I18N[S.lang]||I18N.en)[k]??k;if(o)for(const x in o)s=s.split("{"+x+"}").join(o[x]);return s};
 const cname=c=>c?(S.lang==="ar"?(c.ar||c.en):(c.en||c.ar)):"—";
-const catBy=id=>S.cats.find(c=>c.id===id);
 const grpBy=id=>S.groups.find(g=>g.id===id);
-const catsIn=gid=>S.cats.filter(c=>(grpBy(c.g)?c.g:S.groups[0].id)===gid);
-const catOpts=()=>S.groups.map(g=>`<optgroup label="${esc(cname(g))}">${catsIn(g.id).map(c=>`<option value="${esc(c.id)}">${esc(cname(c))}</option>`).join("")}</optgroup>`).join("");
+const gOpts=()=>S.groups.map(g=>`<option value="${esc(g.id)}">${esc(cname(g))}</option>`).join("");
 const nf=()=>new Intl.NumberFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{maximumFractionDigits:2});
 const money=x=>{const c=CUR[S.currency]||[S.currency,S.currency];const n=nf().format(Math.round(x*100)/100);return S.lang==="ar"?n+" "+c[0]:c[1]+" "+n};
 const moneyR=x=>money(Math.round(x));
@@ -386,15 +387,15 @@ function plan(m){
   if(m>mOf(todayS())&&!prev)return p;
   S.months[m]=p;save();return p;
 }
+const pctOf=(p,id)=>+(id===SAV?p.sav:p.alloc[id])||0;
 const incomeOf=p=>p.incomes.reduce((a,b)=>a+(+b.amount||0),0);
 const txOf=m=>S.tx.filter(x=>mOf(x.date)===m);
 function stats(m){
   const p=plan(m),inc=incomeOf(p),tx=txOf(m),by={};
-  tx.forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amount);
-  const spent=tx.reduce((a,b)=>a+b.amount,0);
-  const savGoal=inc*(p.sav||0)/100;
-  const byG={};S.groups.forEach(g=>byG[g.id]=catsIn(g.id).reduce((a,c)=>a+(by[c.id]||0),0));
-  return{p,inc,tx,by,byG,spent,savGoal};
+  tx.forEach(x=>by[x.g]=(by[x.g]||0)+x.amount);
+  const spent=tx.filter(x=>x.g!==SAV).reduce((a,b)=>a+b.amount,0);
+  const savGoal=inc*(+p.sav||0)/100,saved=by[SAV]||0;
+  return{p,inc,tx,by,spent,savGoal,saved};
 }
 
 /* ---------- language ---------- */
@@ -410,7 +411,7 @@ const monthName=m=>{const[y,mo]=m.split("-").map(Number);return new Intl.DateTim
 const dayName=s=>{const[y,mo,d]=s.split("-").map(Number);return new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{weekday:"long",day:"numeric",month:"long"}).format(new Date(y,mo-1,d))};
 
 /* ---------- dashboard ---------- */
-let qCat=null;
+let qG=null;
 function renderDash(){
   const s=stats(view),now=todayS(),cm=mOf(now);
   const left=s.inc-s.savGoal-s.spent;
@@ -418,40 +419,42 @@ function renderDash(){
   if(!s.inc){H.textContent=t("headNoInc");sub.textContent=t("subNoInc")}
   else if(left>=0){H.textContent=t("headLeft",{x:moneyR(left)});
     const dleft=view===cm?daysIn(view)-new Date().getDate()+1:view>cm?daysIn(view):0;
-    sub.textContent=dleft?t("subLeft",{d:moneyR(left/dleft),p:t("perDay"),s:moneyR(s.savGoal)}):t("subPast",{s:moneyR(Math.max(0,s.inc-s.spent)),g:moneyR(s.savGoal)});}
-  else{H.textContent=t("headOver",{x:moneyR(-left)});sub.textContent=t("subLeft",{d:moneyR(0),p:t("perDay"),s:moneyR(Math.max(0,s.inc-s.spent))})}
-  document.getElementById("figs").innerHTML=[["inc",s.inc],["spent",s.spent],["savGoal",s.savGoal],["left",left]]
+    sub.textContent=dleft?t("subLeft",{d:moneyR(left/dleft),p:t("perDay"),s:moneyR(s.savGoal)}):t("subPast",{s:moneyR(s.saved),g:moneyR(s.savGoal)});}
+  else{H.textContent=t("headOver",{x:moneyR(-left)});sub.textContent=t("subLeft",{d:moneyR(0),p:t("perDay"),s:moneyR(s.savGoal)})}
+  document.getElementById("figs").innerHTML=[["inc",s.inc],["spent",s.spent],["savedL",s.saved],["left",left]]
     .map(([k,v])=>`<div><small>${esc(t(k))}</small><b class="num">${esc(moneyR(v))}</b></div>`).join("");
   const avail=Math.max(0,s.inc-s.savGoal),over=Math.max(0,s.spent-avail),tot=Math.max(s.inc,s.spent)||1;
   const parts=[["legSpent",Math.min(s.spent,avail),"#e6f5c8"],["legOver",over,"#ff6f59"],["legSav",Math.max(0,s.savGoal-over),"#7fd4b8"],["legLeft",Math.max(0,avail-s.spent),"rgba(255,255,255,.28)"]];
   document.getElementById("split").innerHTML=parts.filter(p=>p[1]>0).map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${esc(t(p[0]))}"></i>`).join("");
   document.getElementById("splitLegend").innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span style="--c:${p[2]}">${esc(t(p[0]))} ${esc(moneyR(p[1]))}</span>`).join("");
 
-  // quick add
-  if(!qCat||!catBy(qCat))qCat=S.cats[0]&&S.cats[0].id;
-  document.getElementById("qChips").innerHTML=S.groups.map(g=>`<small>${esc(cname(g))}</small>`+catsIn(g.id).map(c=>`<button type="button" data-c="${esc(c.id)}" class="${c.id===qCat?"on":""}" aria-pressed="${c.id===qCat}">${esc(cname(c))}</button>`).join("")).join("");
+  // quick add: pick one of the four groups
+  if(!qG||!grpBy(qG))qG=S.groups[0].id;
+  document.getElementById("qChips").innerHTML=S.groups.map(g=>`<button type="button" data-c="${esc(g.id)}" class="${g.id===qG?"on":""}" aria-pressed="${g.id===qG}">${esc(cname(g))}</button>`).join("");
   const qd=document.getElementById("qDate");if(!qd.value||mOf(qd.value)!==view)qd.value=view===cm?now:view+"-01";
 
-  // categories
+  // group cards
   const al=[];
-  document.getElementById("cats").innerHTML=S.groups.map(c=>{
-    const pct=s.p.alloc[c.id]||0,lim=s.inc*pct/100,sp=s.byG[c.id]||0,r=lim?sp/lim:(sp?2:0);
-    let cls="",tag;
-    if(!lim&&!sp)tag=`<span class="tag">${esc(t("noLimit"))}</span>`;
-    else if(r>1){cls="x";tag=`<span class="tag x">▲ ${esc(t("over",{x:moneyR(sp-lim)}))}</span>`;al.push(["",t("alertOver",{c:cname(c),x:moneyR(sp-lim)})])}
-    else if(r>=.8){cls="w";tag=`<span class="tag w">● ${esc(t("near"))}</span>`;al.push(["w",t("alertNear",{c:cname(c),p:Math.round(r*100)})])}
-    else tag=`<span class="tag ok">✓ ${esc(t("ok"))}</span>`;
-    const sub=catsIn(c.id).map(k=>[k,s.by[k.id]||0]).sort((x,y)=>y[1]-x[1]);
-    return `<div class="cat"><div class="h"><b>${esc(cname(c))}</b><span class="pct num">${pct}% · ${esc(moneyR(lim))}</span></div>
-      <div class="bar" role="img" aria-label="${esc(cname(c))} ${Math.round(r*100)}%"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div>
-      <div class="f"><span class="num">${esc(t("ofLimit",{a:money(sp),b:moneyR(lim)}))}</span>${r>1?tag:`<span class="num">${esc(t("leftOf",{x:moneyR(Math.max(0,lim-sp))}))}</span>`}</div>
-      ${r>1?"":`<div class="f" style="margin-top:2px">${tag}</div>`}
-      <ul>${sub.map(([k,v])=>`<li class="${v?"":"z"}"><span>${esc(cname(k))}</span><span class="num">${esc(money(v))}</span></li>`).join("")}</ul></div>`}).join("");
+  document.getElementById("cats").innerHTML=S.groups.map(g=>{
+    const pct=pctOf(s.p,g.id),lim=s.inc*pct/100,sp=s.by[g.id]||0,r=lim?sp/lim:(sp?2:0);
+    let cls="",tag,foot;
+    if(g.id===SAV){
+      tag=r>=1?`<span class="tag ok">✓ ${esc(t("savDone"))}</span>`:`<span class="tag">${esc(t("savLeft",{x:moneyR(Math.max(0,lim-sp))}))}</span>`;
+      foot=`<div class="f"><span class="num">${esc(t("ofLimit",{a:money(sp),b:moneyR(lim)}))}</span>${tag}</div>`;
+    }else{
+      if(!lim&&!sp)tag=`<span class="tag">${esc(t("noLimit"))}</span>`;
+      else if(r>1){cls="x";tag=`<span class="tag x">▲ ${esc(t("over",{x:moneyR(sp-lim)}))}</span>`;al.push(["",t("alertOver",{c:cname(g),x:moneyR(sp-lim)})])}
+      else if(r>=.8){cls="w";tag=`<span class="tag w">● ${esc(t("near"))}</span>`;al.push(["w",t("alertNear",{c:cname(g),p:Math.round(r*100)})])}
+      else tag=`<span class="tag ok">✓ ${esc(t("ok"))}</span>`;
+      foot=`<div class="f"><span class="num">${esc(t("ofLimit",{a:money(sp),b:moneyR(lim)}))}</span>${r>1?tag:`<span class="num">${esc(t("leftOf",{x:moneyR(Math.max(0,lim-sp))}))}</span>`}</div>${r>1?"":`<div class="f" style="margin-top:2px">${tag}</div>`}`;
+    }
+    return `<div class="cat${g.id===SAV?" savc":""}"><div class="h"><b>${esc(cname(g))}</b><span class="pct num">${pct}% · ${esc(moneyR(lim))}</span></div>
+      <div class="bar" role="img" aria-label="${esc(cname(g))} ${Math.round(r*100)}%"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div>${foot}</div>`}).join("");
   document.getElementById("alerts").innerHTML=al.sort((a,b)=>a[0].localeCompare(b[0])).map(a=>`<div class="alert ${a[0]}"><b>${a[0]?"●":"▲"}</b><span>${esc(a[1])}</span></div>`).join("");
   document.getElementById("catNote").textContent=t("catNote");
 
-  // daily chart
-  const n=daysIn(view),per=Array(n).fill(0);s.tx.forEach(x=>per[+x.date.slice(8)-1]+=x.amount);
+  // daily chart (spending only, not savings transfers)
+  const n=daysIn(view),per=Array(n).fill(0);s.tx.forEach(x=>{if(x.g!==SAV)per[+x.date.slice(8)-1]+=x.amount});
   const mx=Math.max(...per,1),elapsed=view<cm?n:view===cm?new Date().getDate():0;
   document.getElementById("chart").innerHTML=per.map((v,i)=>`<div data-d="${i+1}" data-v="${v}" class="${view===cm&&i+1===new Date().getDate()?"today":""}"><i style="height:${v/mx*100}%"></i></div>`).join("");
   document.getElementById("chart").setAttribute("aria-label",t("daily"));
@@ -462,16 +465,15 @@ function renderDash(){
 /* ---------- payments ---------- */
 function renderPay(){
   const fc=document.getElementById("fc"),cv=fc.value;
-  fc.innerHTML=`<option value="">${esc(t("allCats"))}</option>`+S.groups.map(g=>`<option value="g:${esc(g.id)}">${esc(cname(g))}</option>`).join("")+catOpts();fc.value=cv;
+  fc.innerHTML=`<option value="">${esc(t("allCats"))}</option>`+gOpts();fc.value=cv;
   const q=document.getElementById("fq").value.trim().toLowerCase();
-  const gf=fc.value.startsWith("g:")?fc.value.slice(2):null;
-  const tx=txOf(view).filter(x=>(!fc.value||(gf?catsIn(gf).some(c=>c.id===x.cat):x.cat===fc.value))&&(!q||(x.note||"").toLowerCase().includes(q)||cname(catBy(x.cat)).toLowerCase().includes(q)))
+  const tx=txOf(view).filter(x=>(!fc.value||x.g===fc.value)&&(!q||(x.note||"").toLowerCase().includes(q)||cname(grpBy(x.g)).toLowerCase().includes(q)))
     .sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
   document.getElementById("payTotal").textContent=t("payTotal",{n:tx.length,x:money(tx.reduce((a,b)=>a+b.amount,0))});
   if(!tx.length){document.getElementById("list").innerHTML=`<p class="empty">${esc(t("noPay"))}</p>`;return}
-  const g={};tx.forEach(x=>(g[x.date]=g[x.date]||[]).push(x));
-  document.getElementById("list").innerHTML=Object.keys(g).map(d=>`<div class="day"><h3><span>${esc(dayName(d))}</span><span class="num">${esc(money(g[d].reduce((a,b)=>a+b.amount,0)))}</span></h3>
-    ${g[d].map(x=>`<button class="tx" data-id="${esc(x.id)}"><span class="m">${esc(cname(catBy(x.cat)))}<small>${esc(x.note||"")}</small></span><b class="num">${esc(money(x.amount))}</b></button>`).join("")}</div>`).join("");
+  const d={};tx.forEach(x=>(d[x.date]=d[x.date]||[]).push(x));
+  document.getElementById("list").innerHTML=Object.keys(d).map(k=>`<div class="day"><h3><span>${esc(dayName(k))}</span><span class="num">${esc(money(d[k].reduce((a,b)=>a+b.amount,0)))}</span></h3>
+    ${d[k].map(x=>`<button class="tx" data-id="${esc(x.id)}"><span class="m">${esc(x.note||cname(grpBy(x.g)))}<small>${esc(cname(grpBy(x.g)))}</small></span><b class="num">${esc(money(x.amount))}</b></button>`).join("")}</div>`).join("");
 }
 
 /* ---------- plan ---------- */
@@ -481,15 +483,14 @@ function renderPlan(){
     <input data-k="name" value="${esc(i.name)}" placeholder="${esc(t("salary"))}" aria-label="${esc(t("incName"))}">
     <input data-k="amount" class="num" inputmode="decimal" value="${i.amount||""}" placeholder="0" aria-label="${esc(t("amount"))}">
     <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div>`).join("");
-  document.getElementById("als").innerHTML=`<div class="al sav"><b>${esc(t("savings"))}</b><span class="pin"><input data-c="__sav" class="num" inputmode="decimal" value="${p.sav||0}"></span><span class="num" data-o="__sav"></span></div>`+
-    S.groups.map(c=>`<div class="al"><span><b>${esc(cname(c))}</b><small>${esc(catsIn(c.id).map(cname).join(S.lang==="ar"?"، ":", "))}</small></span><span class="pin"><input data-c="${esc(c.id)}" class="num" inputmode="decimal" value="${p.alloc[c.id]||0}" aria-label="${esc(cname(c))} %"></span><span class="num" data-o="${esc(c.id)}"></span></div>`).join("");
+  document.getElementById("als").innerHTML=S.groups.map(g=>`<div class="al${g.id===SAV?" sav":""}"><b>${esc(cname(g))}</b><span class="pin"><input data-c="${esc(g.id)}" class="num" inputmode="decimal" value="${pctOf(p,g.id)}" aria-label="${esc(cname(g))} %"></span><span class="num" data-o="${esc(g.id)}"></span></div>`).join("");
   planTotals();
 }
 function planTotals(){
   const p=plan(view),inc=incomeOf(p);
   document.getElementById("incTot").textContent=money(inc);
-  const a=S.groups.reduce((x,c)=>x+(+p.alloc[c.id]||0),0),sv=+p.sav||0,f=Math.round((100-a-sv)*100)/100;
-  document.querySelectorAll("#als [data-o]").forEach(e=>{const id=e.dataset.o;e.textContent=moneyR(inc*(id==="__sav"?sv:(p.alloc[id]||0))/100)});
+  const sv=+p.sav||0,a=S.groups.filter(g=>g.id!==SAV).reduce((x,g)=>x+pctOf(p,g.id),0),f=Math.round((100-a-sv)*100)/100;
+  document.querySelectorAll("#als [data-o]").forEach(e=>e.textContent=moneyR(inc*pctOf(p,e.dataset.o)/100));
   const N=document.getElementById("allocNote");N.textContent=f<0?t("overAlloc",{f:-f}):t("allocated",{a:Math.round(a*100)/100,s:sv,f});N.style.color=f<0?"var(--bad)":"";
   const w=Math.max(100,a+sv);
   document.getElementById("meter").innerHTML=`<i style="width:${a/w*100}%;background:var(--fill)"></i><i style="width:${sv/w*100}%;background:#7fd4b8"></i>${f<0?`<i style="width:${-f/w*100}%;background:var(--bad)"></i>`:""}`;
@@ -501,7 +502,6 @@ function renderSet(){
   document.getElementById("cur").innerHTML=Object.keys(CUR).map(k=>`<option value="${k}">${k} · ${CUR[k][0]}</option>`).join("");
   document.getElementById("cur").value=S.currency;
   document.getElementById("grows").innerHTML=S.groups.map(g=>`<div class="crow" data-g="${esc(g.id)}" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><input data-k="ar" dir="rtl" value="${esc(g.ar)}" aria-label="${esc(t("catAr"))}"><input data-k="en" dir="ltr" value="${esc(g.en)}" aria-label="${esc(t("catEn"))}"></div>`).join("");
-  document.getElementById("crows").innerHTML=S.cats.map(c=>`<div class="crow" data-id="${esc(c.id)}"><input data-k="ar" dir="rtl" value="${esc(c.ar)}" aria-label="${esc(t("catAr"))}"><input data-k="en" dir="ltr" value="${esc(c.en)}" aria-label="${esc(t("catEn"))}"><button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button><select data-k="g" aria-label="${esc(t("group"))}">${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===c.g?"selected":""}>${esc(cname(g))}</option>`).join("")}</select></div>`).join("");
   document.getElementById("bk").value=JSON.stringify(S);
 }
 
@@ -525,14 +525,14 @@ document.getElementById("next").onclick=()=>{view=addM(view,1);render()};
 document.getElementById("clearSample").onclick=()=>{const l=S.lang,c=S.currency;S=seed(false);S.lang=l;S.currency=c;S.curPicked=true;view=mOf(todayS());save();render();location.hash="#plan"};
 window.addEventListener("hashchange",route);
 
-document.getElementById("qChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;qCat=b.dataset.c;
+document.getElementById("qChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;qG=b.dataset.c;
   document.querySelectorAll("#qChips button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)})};
 document.getElementById("quick").onsubmit=e=>{e.preventDefault();
   const a=parseNum(document.getElementById("qAmt").value),d=document.getElementById("qDate").value;
-  if(!(a>0)||!d||!qCat){document.getElementById("qAmt").focus();return}
-  touch();const x={id:uid(),date:d,cat:qCat,amount:a,note:document.getElementById("qNote").value.trim(),ts:Date.now()};
+  if(!(a>0)||!d||!qG){document.getElementById("qAmt").focus();return}
+  touch();const x={id:uid(),date:d,g:qG,amount:a,note:document.getElementById("qNote").value.trim(),ts:Date.now()};
   S.tx.push(x);if(mOf(d)!==view)view=mOf(d);plan(view);save();
-  document.getElementById("qAmt").value="";document.getElementById("qNote").value="";render();toast(t("saved")+" · "+money(a)+" · "+cname(catBy(qCat)),()=>{S.tx=S.tx.filter(y=>y.id!==x.id);save();render()})};
+  document.getElementById("qAmt").value="";document.getElementById("qNote").value="";render();toast(t("saved")+" · "+money(a)+" · "+cname(grpBy(qG)),()=>{S.tx=S.tx.filter(y=>y.id!==x.id);save();render()})};
 
 // chart tooltip
 const tip=document.getElementById("tip");
@@ -545,10 +545,10 @@ document.getElementById("chart").addEventListener("pointerleave",()=>tip.hidden=
 document.getElementById("fq").oninput=renderPay;document.getElementById("fc").onchange=renderPay;
 const dlg=document.getElementById("dlg");let editId=null;
 document.getElementById("list").onclick=e=>{const b=e.target.closest(".tx");if(!b)return;const x=S.tx.find(y=>y.id===b.dataset.id);if(!x)return;editId=x.id;
-  document.getElementById("dCat").innerHTML=catOpts();
-  document.getElementById("dAmt").value=x.amount;document.getElementById("dCat").value=x.cat;document.getElementById("dDate").value=x.date;document.getElementById("dNote").value=x.note||"";dlg.showModal()};
+  document.getElementById("dCat").innerHTML=gOpts();
+  document.getElementById("dAmt").value=x.amount;document.getElementById("dCat").value=x.g;document.getElementById("dDate").value=x.date;document.getElementById("dNote").value=x.note||"";dlg.showModal()};
 document.getElementById("dform").onsubmit=e=>{e.preventDefault();const x=S.tx.find(y=>y.id===editId);const a=parseNum(document.getElementById("dAmt").value);
-  if(x&&a>0){touch();x.amount=a;x.cat=document.getElementById("dCat").value;x.date=document.getElementById("dDate").value||x.date;x.note=document.getElementById("dNote").value.trim();save();render();toast(t("saved"))}dlg.close()};
+  if(x&&a>0){touch();x.amount=a;x.g=document.getElementById("dCat").value;x.date=document.getElementById("dDate").value||x.date;x.note=document.getElementById("dNote").value.trim();save();render();toast(t("saved"))}dlg.close()};
 document.getElementById("dCancel").onclick=()=>dlg.close();
 document.getElementById("dDel").onclick=()=>{const i=S.tx.findIndex(y=>y.id===editId);if(i<0)return;const[x]=S.tx.splice(i,1);touch();save();dlg.close();render();
   toast(t("deleted"),()=>{S.tx.splice(i,0,x);save();render()})};
@@ -560,24 +560,20 @@ document.getElementById("incs").addEventListener("click",e=>{if(e.target.dataset
   p.incomes=p.incomes.filter(x=>x.id!==id);if(!p.incomes.length)p.incomes.push({id:uid(),name:"",amount:0});touch();save();render()});
 document.getElementById("addInc").onclick=()=>{plan(view).incomes.push({id:uid(),name:"",amount:0});save();renderPlan();const l=document.querySelectorAll("#incs .inc input[data-k=name]");l[l.length-1].focus()};
 document.getElementById("als").addEventListener("input",e=>{const c=e.target.dataset.c;if(!c)return;const p=plan(view);const v=Math.max(0,parseNum(e.target.value));touch();
-  if(c==="__sav")p.sav=v;else p.alloc[c]=v;save();planTotals();renderDash()});
-document.getElementById("pSuggest").onclick=()=>{const p=plan(view);p.alloc={};S.groups.forEach(g=>{const d=DEF_GROUPS.find(x=>x[0]===g.id);p.alloc[g.id]=d?d[3]:0});p.sav=DEF_SAV;touch();save();render()};
+  if(c===SAV)p.sav=v;else p.alloc[c]=v;save();planTotals();renderDash()});
+document.getElementById("pSuggest").onclick=()=>{const p=plan(view);p.alloc=defAlloc();p.sav=DEF_SAV;touch();save();render()};
 document.getElementById("pCopy").onclick=()=>{const k=Object.keys(S.months).filter(x=>x<view).sort().pop();if(!k)return;const src=JSON.parse(JSON.stringify(S.months[k]));
   src.incomes.forEach(i=>i.id=uid());S.months[view]=src;touch();save();render();toast(t("saved"))};
 
 // settings
 document.getElementById("segLang").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;save();render()};
 document.getElementById("cur").onchange=e=>{S.currency=e.target.value;S.curPicked=true;save();render()};
-document.getElementById("crows").addEventListener("change",e=>{const id=e.target.closest(".crow").dataset.id;const c=catBy(id);if(!c||!e.target.dataset.k||e.target.dataset.k==="rm")return;c[e.target.dataset.k]=e.target.value.trim();save();render()});
-document.getElementById("crows").addEventListener("click",e=>{if(e.target.dataset.k!=="rm")return;const id=e.target.closest(".crow").dataset.id;
-  if(S.tx.some(x=>x.cat===id)){toast(t("cantDel"));return}S.cats=S.cats.filter(c=>c.id!==id);save();render()});
 document.getElementById("grows").addEventListener("change",e=>{const g=grpBy(e.target.closest(".crow").dataset.g);if(!g||!e.target.dataset.k)return;g[e.target.dataset.k]=e.target.value.trim();save();render()});
-document.getElementById("addCat").onclick=()=>{const id=uid();S.cats.push({id,ar:"تصنيف جديد",en:"New category",g:S.groups[0].id});save();render();const r=document.querySelector(`#crows [data-id="${id}"] input`);r&&r.select()};
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){const b=document.getElementById("bk");b.value=txt;b.select();toast(t("copyFail"))}}
 document.getElementById("bkCopy").onclick=()=>copy(JSON.stringify(S));
 document.getElementById("bkCsv").onclick=()=>{const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-  copy(["date,amount,currency,category,note"].concat(S.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.amount,S.currency,cname(catBy(x.cat)),x.note||""].map(v=>q(String(v))).join(","))).join("\n"))};
-document.getElementById("bkLoad").onclick=()=>{try{const s=JSON.parse(document.getElementById("bk").value);if(!s||!Array.isArray(s.cats)||!s.months||!Array.isArray(s.tx))throw 0;S=migrate(s);save();render();toast(t("restored"))}catch(e){toast(t("badJson"))}};
+  copy(["date,amount,currency,group,note"].concat(S.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.amount,S.currency,cname(grpBy(x.g)),x.note||""].map(v=>q(String(v))).join(","))).join("\n"))};
+document.getElementById("bkLoad").onclick=()=>{try{const s=JSON.parse(document.getElementById("bk").value);if(!s||!s.months||!Array.isArray(s.tx))throw 0;S=migrate(s);save();render();toast(t("restored"))}catch(e){toast(t("badJson"))}};
 
 route();render();
 }
