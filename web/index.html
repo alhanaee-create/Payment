@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monthly budget</title>
-<meta name="claude:search" content="A bilingual Arabic and English monthly budget and cost-of-living tracker. You enter your income, split it by percentage into four groups (needs, personal use, cards, savings), add fixed monthly installments and expenses, then log each payment to a group and see how much is left in each. A dashboard shows spent versus limit bars, daily allowance and savings, like a personal finance or envelope budgeting app.">
+<meta name="claude:search" content="A bilingual Arabic and English monthly budget and cost-of-living tracker. You enter your income, split it by percentage into four groups (needs, personal use, cards, savings), add fixed monthly installments and expenses, then log each payment to a group and see how much is left in each. Data is saved to the viewer's own account. A dashboard shows spent versus limit bars, daily allowance and savings, like a personal finance or envelope budgeting app.">
 <meta name="theme-color" content="#00463c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,8 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
 /* top bar + hero */
 header{background:var(--hero);color:var(--heroink)}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
-.brand{font-weight:700;font-size:18px;margin-inline-end:auto}
+.brand{font-weight:700;font-size:18px;margin-inline-end:auto;display:flex;flex-direction:column;line-height:1.2}
+.brand small{font-weight:500;font-size:12px;color:#bcd6cd}
 .top button{background:rgba(255,255,255,.12);color:#fff;min-width:44px}
 .month{display:flex;align-items:center;gap:6px}
 .month span{min-width:9em;text-align:center;font-weight:600}
@@ -163,7 +164,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
 <div class="sample" id="sample" hidden><div class="wrap"><span data-i="sampleMsg">This is sample data so you can see how it works.</span><button id="clearSample" data-i="startFresh">Start fresh</button></div></div>
 <header>
   <div class="wrap top">
-    <div class="brand" data-i="brand">ميزانيتي</div>
+    <div class="brand"><span data-i="brand">ميزانيتي</span><small id="sync" role="status"></small></div>
     <div class="month"><button id="prev" aria-label="Previous month">‹</button><span id="mlabel" class="num"></span><button id="next" aria-label="Next month">›</button></div>
     <button id="lang" aria-label="Language">English</button>
   </div>
@@ -269,7 +270,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
     </div>
     <div class="card">
       <h3 data-i="backup">نسخة احتياطية</h3>
-      <p class="note" data-i="backupP">بياناتك محفوظة في هذا المتصفح فقط. انسخ النسخة الاحتياطية واحفظها، وتقدر تلصقها هنا لاسترجاعها.</p>
+      <p class="note" data-i="backupP">لما تفتح التطبيق من Claude، بياناتك تنحفظ في حسابك تلقائياً وما يشوفها غيرك. وتقدر بعد تنسخ نسخة احتياطية وتلصقها هنا لاسترجاعها.</p>
       <textarea id="bk" spellcheck="false"></textarea>
       <div class="btns">
         <button id="bkCopy" data-i="copyBk">انسخ النسخة</button>
@@ -303,7 +304,7 @@ const I18N={
 en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income & fixed costs",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
 byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split, installments & fixed expenses",planP:"Enter income, installments and fixed expenses once and they count every month",fxH:"Fixed expenses",fxP:"Costs that repeat every month for the same amount, like a household allowance. Taken from their group automatically every month.",addFx:"+ Add fixed expense",fxTot:"Fixed expenses this month",fxName:"Expense",fxKind:"Fixed expense",fxDel:"Fixed expense deleted",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments & expenses this month",inclInst:"incl. {x} fixed",newInst:"New installment",
 income:"Income",addInc:"+ Add income source",totalInc:"Total income",alloc:"Split of income (limits)",suggest:"Suggested split",copyPrev:"Copy last month",
-language:"Language",currency:"Currency",cats:"Categories",addCat:"+ Add category",backup:"Backup",backupP:"Your data is stored in this browser only. Copy the backup and keep it somewhere safe; paste it here to restore.",
+language:"Language",currency:"Currency",cats:"Categories",addCat:"+ Add category",backup:"Backup",backupP:"When you open the app inside Claude, your data is saved to your account automatically and only you can see it. You can still copy a backup and paste it here to restore.",
 copyBk:"Copy backup",copyCsv:"Copy payments as CSV",restore:"Restore from text",editPay:"Edit payment",category:"Category",del:"Delete",cancel:"Cancel",
 sampleMsg:"This is sample data so you can see how it works.",startFresh:"Start fresh",
 left:"Left to spend",spent:"Spent",inc:"Income",savGoal:"Savings goal",perDay:"a day for the rest of the month",
@@ -313,14 +314,14 @@ legSpent:"Spent",legSav:"Savings",legLeft:"Left",legOver:"Over",
 ofLimit:"{a} of {b}",leftOf:"{x} left",over:"Over by {x}",near:"Near limit",ok:"On track",noLimit:"No limit set",
 alertOver:"{c} is over its limit by {x}.",alertNear:"{c} has used {p}% of its limit.",
 catNote:"Limit = your income × the group's %. Log money you put aside under Savings.",groups:"Groups",group:"Group",dailyNote:"Average {a} a day",noPay:"No payments this month yet.",
-saved:"Saved",deleted:"Payment deleted",instDel:"Installment deleted",undo:"Undo",copied:"Copied",copyFail:"Couldn't copy — select the text and copy it",restored:"Restored",badJson:"That text isn't a valid backup",
+saved:"Saved",deleted:"Payment deleted",instDel:"Installment deleted",undo:"Undo",copied:"Copied",copyFail:"Couldn't copy — select the text and copy it",restored:"Restored",syLoad:"Loading your saved data…",syOk:"Saved to your account ✓",syBusy:"Saving…",syLocal:"Saved on this device only",syErr:"Couldn't reach your saved data — changes stay on this device for now",syFull:"Account storage is full — export a backup",badJson:"That text isn't a valid backup",
 allocated:"Allocated {a}% · savings {s}% · free {f}%",overAlloc:"Over 100% by {f}% — lower some groups",savings:"Savings",
 incName:"Source",salary:"Salary",payTotal:"{n} payments · {x}",dayTotal:"{x}",del2:"Remove",catAr:"Name (Arabic)",catEn:"Name (English)",newCat:"New category",
 cantDel:"This category has payments; move them first",today:"Today"},
 ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والأقساط والثابتة",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
 byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط والمصروفات الثابتة",planP:"الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر",fxH:"المصروفات الثابتة",fxP:"مصاريف تتكرر كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها كل شهر من مجموعتها.",addFx:"+ أضف مصروف ثابت",fxTot:"المصروفات الثابتة هذا الشهر",fxName:"المصروف",fxKind:"مصروف ثابت",fxDel:"انحذف المصروف الثابت",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط والمصروفات الثابتة هذا الشهر",inclInst:"منها ثابت {x}",newInst:"قسط جديد",
 income:"الدخل",addInc:"+ أضف مصدر دخل",totalInc:"إجمالي الدخل",alloc:"توزيع الدخل (الحدود)",suggest:"التوزيع المقترح",copyPrev:"انسخ من الشهر الماضي",
-language:"اللغة",currency:"العملة",cats:"التصنيفات",addCat:"+ أضف تصنيف",backup:"نسخة احتياطية",backupP:"بياناتك محفوظة في هذا المتصفح فقط. انسخ النسخة الاحتياطية واحفظها، وتقدر تلصقها هنا لاسترجاعها.",
+language:"اللغة",currency:"العملة",cats:"التصنيفات",addCat:"+ أضف تصنيف",backup:"نسخة احتياطية",backupP:"لما تفتح التطبيق من Claude، بياناتك تنحفظ في حسابك تلقائياً وما يشوفها غيرك. وتقدر بعد تنسخ نسخة احتياطية وتلصقها هنا لاسترجاعها.",
 copyBk:"انسخ النسخة",copyCsv:"انسخ المدفوعات CSV",restore:"استرجع من النص",editPay:"تعديل الدفعة",category:"التصنيف",del:"حذف",cancel:"إلغاء",
 sampleMsg:"هذي بيانات تجريبية عشان تشوف كيف يشتغل التطبيق.",startFresh:"ابدأ من جديد",
 left:"باقي لك تصرف",spent:"صرفت",inc:"الدخل",savGoal:"هدف التوفير",perDay:"باليوم لباقي الشهر",
@@ -330,7 +331,7 @@ legSpent:"المصروف",legSav:"التوفير",legLeft:"الباقي",legOver
 ofLimit:"{a} من {b}",leftOf:"باقي {x}",over:"تجاوزت بـ {x}",near:"قريب من الحد",ok:"تمام",noLimit:"بدون حد",
 alertOver:"{c} تجاوز الحد بـ {x}.",alertNear:"{c} استهلك {p}% من حده.",
 catNote:"الحد = دخلك × نسبة المجموعة. سجّل المبلغ اللي تحطه على جنب في «التوفير».",groups:"المجموعات",group:"المجموعة",dailyNote:"المتوسط {a} باليوم",noPay:"ما فيه مدفوعات هذا الشهر.",
-saved:"انحفظت",deleted:"انحذفت الدفعة",instDel:"انحذف القسط",undo:"تراجع",copied:"تم النسخ",copyFail:"ما قدرت أنسخ — حدد النص وانسخه",restored:"تم الاسترجاع",badJson:"النص هذا مو نسخة احتياطية صحيحة",
+saved:"انحفظت",deleted:"انحذفت الدفعة",instDel:"انحذف القسط",undo:"تراجع",copied:"تم النسخ",copyFail:"ما قدرت أنسخ — حدد النص وانسخه",restored:"تم الاسترجاع",syLoad:"جاري تحميل بياناتك…",syOk:"محفوظ في حسابك ✓",syBusy:"جاري الحفظ…",syLocal:"محفوظ على هذا الجهاز بس",syErr:"ما قدرت أوصل لبياناتك المحفوظة — التعديلات محفوظة على الجهاز مؤقتاً",syFull:"مساحة الحفظ امتلأت — خذ نسخة احتياطية",badJson:"النص هذا مو نسخة احتياطية صحيحة",
 allocated:"موزّع {a}% · توفير {s}% · غير موزّع {f}%",overAlloc:"تعدّيت ١٠٠٪ بـ {f}% — قلّل بعض المجموعات",savings:"التوفير",
 incName:"المصدر",salary:"الراتب",payTotal:"{n} دفعة · {x}",dayTotal:"{x}",del2:"حذف",catAr:"الاسم بالعربي",catEn:"الاسم بالإنجليزي",newCat:"تصنيف جديد",
 cantDel:"هذا التصنيف فيه مدفوعات، انقلها أول",today:"اليوم"}};
@@ -396,7 +397,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.months
 let S=load()||seed(true);
 if(S.currency==="SAR"&&!S.curPicked)S.currency="AED";
 S=migrate(S);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudQueue==="function")cloudQueue()};
 save();
 let view=mOf(todayS());
 
@@ -665,7 +666,61 @@ document.getElementById("bkCsv").onclick=()=>{const q=v=>/[",\n]/.test(v)?'"'+v.
   copy(["date,amount,currency,group,note"].concat(S.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.amount,S.currency,cname(grpBy(x.g)),x.note||""].map(v=>q(String(v))).join(","))).join("\n"))};
 document.getElementById("bkLoad").onclick=()=>{try{const s=JSON.parse(document.getElementById("bk").value);if(!s||!s.months||!Array.isArray(s.tx))throw 0;S=migrate(s);save();render();toast(t("restored"))}catch(e){toast(t("badJson"))}};
 
+/* ---------- cloud save: your private store in your Claude account ---------- */
+// Layout: data/users/<id>/state = settings, plans, installments, fixed expenses
+//         data/users/<id>/state/txm/<YYYY-MM> = {tx:[...]} payments of that month
+var cloud=null,cloudReady=false,dirtyEarly=false,pushed={},pushT=null,pushing=false,syncKey="syLocal";
+const setSync=k=>{syncKey=k;document.getElementById("sync").textContent=t(k)};
+const statePart=()=>{const o={};for(const k in S)if(k!=="tx")o[k]=S[k];return o};
+const txByMonth=()=>{const m={};S.tx.forEach(x=>(m[mOf(x.date)]=m[mOf(x.date)]||[]).push(x));return m};
+function cloudQueue(){if(!cloud)return;if(!cloudReady){dirtyEarly=true;return}if(S.sample)return;clearTimeout(pushT);pushT=setTimeout(cloudPush,700);setSync("syBusy")}
+async function cloudPush(){
+  if(pushing){clearTimeout(pushT);pushT=setTimeout(cloudPush,500);return}
+  pushing=true;
+  try{
+    const jobs=[],st=JSON.stringify(statePart());
+    if(pushed.state!==st)jobs.push(["state",cloud.stateRef,{...statePart()},st]);
+    const by=txByMonth(),months=new Set([...Object.keys(by),...Object.keys(pushed).filter(k=>k!=="state")]);
+    months.forEach(m=>{const body={tx:by[m]||[]},j=JSON.stringify(body);if(pushed[m]!==j)jobs.push([m,cloud.txm.doc(m),body,j])});
+    for(const [k,ref,body,j] of jobs){
+      try{await ref.set(body)}catch(e){if(e&&e.code==="unavailable"){await new Promise(r=>setTimeout(r,800+Math.random()*800));await ref.set(body)}else throw e}
+      pushed[k]=j;
+    }
+    setSync("syOk");
+  }catch(e){setSync(e&&e.code==="quota_exceeded"?"syFull":"syErr")}
+  pushing=false;
+}
+async function cloudInit(){
+  if(!window.claude||!claude.use){setSync("syLocal");return}
+  setSync("syLoad");
+  let timer=setTimeout(()=>{if(!cloudReady)setSync("syErr")},10000);
+  try{
+    const db=await claude.use("db"),user=await claude.use("user");
+    const id=db&&user?await user.id():null;
+    if(!id){clearTimeout(timer);setSync("syLocal");return}
+    const stateRef=db.doc("data/users/"+id+"/state");
+    cloud={stateRef,txm:stateRef.collection("txm")};
+    const [ss,ms]=await Promise.all([stateRef.get(),cloud.txm.get()]);
+    clearTimeout(timer);
+    if(ss.exists&&!dirtyEarly){
+      // the account copy wins: it is what you saved last, on any device
+      const st={...ss.data(),tx:[]};
+      ms.docs.forEach(d=>{const b=d.data();if(b&&Array.isArray(b.tx))st.tx.push(...b.tx.map(x=>({...x})))});
+      pushed.state=JSON.stringify(ss.data());ms.docs.forEach(d=>pushed[d.id]=JSON.stringify(d.data()));
+      S=migrate(JSON.parse(JSON.stringify(st)));
+      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      cloudReady=true;render();setSync("syOk");
+    }else if(ss.exists||!ss.metadata.fromCache){
+      // nothing stored yet (or you edited while it loaded): save what is on screen
+      if(ss.exists){pushed.state=JSON.stringify(ss.data());ms.docs.forEach(d=>pushed[d.id]=JSON.stringify(d.data()))}
+      cloudReady=true;if(S.sample)setSync("syOk");else cloudPush();
+    }else setSync("syErr");
+  }catch(e){clearTimeout(timer);setSync("syErr")}
+}
+const _render=render;render=function(){_render();document.getElementById("sync").textContent=t(syncKey)};
+
 route();render();
+cloudInit();
 }
 </script>
 </body>
