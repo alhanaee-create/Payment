@@ -122,8 +122,9 @@ section[hidden]{display:none}
 .ins .r{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.3fr) 44px;gap:8px;align-items:end}
 .ins .r button{padding:0}.ins p{margin:6px 0 0;font-size:14px;color:var(--mute)}.ins p b{color:var(--ink)}.ins.done{opacity:.6}
 .inst-card{grid-column:1/-1}
-.ins .r.fx{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr) 44px}
-@media(max-width:700px){.ins .r.fx{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}}
+.ins .r.fx{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) 44px}
+.ins .r.fx.m{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) 44px}
+@media(max-width:700px){.ins .r.fx,.ins .r.fx.m{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ins .r.fx label:first-child{grid-column:1/3}.ins .r.fx button{grid-row:1;grid-column:3}.ins .r.fx label:nth-child(4){grid-column:1/2}.ins .r.fx label:nth-child(5){grid-column:2/4}.ins .r.fx.m label:nth-child(4){grid-column:1/3}}
 @media(max-width:700px){.ins .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ins .r label:first-child{grid-column:1/3}.ins .r label:nth-child(4){grid-column:1/3}.ins .r button{grid-row:1;grid-column:3}}
 .fixed{background:var(--panel);border-radius:12px;padding:6px 12px 8px;margin-bottom:8px}
 .inc button,.al button{padding:0;background:var(--panel)}
@@ -171,7 +172,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
   <div class="wrap"><nav id="nav">
     <a href="#dashboard" data-i="tDash">لوحة التحكم</a>
     <a href="#payments" data-i="tPay">المدفوعات</a>
-    <a href="#plan" data-i="tPlan">الدخل والأقساط والثابتة</a>
+    <a href="#plan" data-i="tPlan">الدخل والأقساط والمصروفات الثابتة</a>
     <a href="#settings" data-i="tSet">الإعدادات</a>
   </nav></div>
 </header>
@@ -247,7 +248,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
     </div>
     <div class="card inst-card">
       <h3 data-i="fxH">المصروفات الثابتة</h3>
-      <p class="note" data-i="fxP">مصاريف تتكرر كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها كل شهر من مجموعتها.</p>
+      <p class="note" data-i="fxP">مصاريف تتكرر كل أسبوع أو كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها من مجموعتها.</p>
       <div id="fxs"></div>
       <button class="ghost" id="addFx" data-i="addFx">+ أضف مصروف ثابت</button>
       <div class="tot"><span data-i="fxTot">المصروفات الثابتة هذا الشهر</span><span id="fxTot" class="num"></span></div>
@@ -301,8 +302,8 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
 <script>
 {
 const I18N={
-en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income & fixed costs",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
-byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split, installments & fixed expenses",planP:"Enter income, installments and fixed expenses once and they count every month",fxH:"Fixed expenses",fxP:"Costs that repeat every month for the same amount, like a household allowance. Taken from their group automatically every month.",addFx:"+ Add fixed expense",fxTot:"Fixed expenses this month",fxName:"Expense",fxKind:"Fixed expense",fxDel:"Fixed expense deleted",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments & expenses this month",inclInst:"incl. {x} fixed",newInst:"New installment",
+en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income, installments & fixed expenses",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
+byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split, installments & fixed expenses",planP:"Enter income, installments and fixed expenses once and they count every month",fxH:"Fixed expenses",fxP:"Costs that repeat every week or every month for the same amount, like a household allowance. Taken from their group automatically.",addFx:"+ Add fixed expense",fxTot:"Fixed expenses this month",fxName:"Expense",fxKind:"Fixed expense",freq:"Every",fMonth:"Month",fWeek:"Week",wday:"Day",perWeek:"Amount each week",perMonth:"Amount each month",fxEveryM:"Every month",fxEveryW:"Every {d}",fxCalc:"{a} × {n} = {x} this month",fxTimes:"{a} × {n}",fxDel:"Fixed expense deleted",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments & expenses this month",inclInst:"incl. {x} fixed",newInst:"New installment",
 income:"Income",addInc:"+ Add income source",totalInc:"Total income",alloc:"Split of income (limits)",suggest:"Suggested split",copyPrev:"Copy last month",
 language:"Language",currency:"Currency",cats:"Categories",addCat:"+ Add category",backup:"Backup",backupP:"When you open the app inside Claude, your data is saved to your account automatically and only you can see it. You can still copy a backup and paste it here to restore.",
 copyBk:"Copy backup",copyCsv:"Copy payments as CSV",restore:"Restore from text",editPay:"Edit payment",category:"Category",del:"Delete",cancel:"Cancel",
@@ -318,8 +319,8 @@ saved:"Saved",deleted:"Payment deleted",instDel:"Installment deleted",undo:"Undo
 allocated:"Allocated {a}% · savings {s}% · free {f}%",overAlloc:"Over 100% by {f}% — lower some groups",savings:"Savings",
 incName:"Source",salary:"Salary",payTotal:"{n} payments · {x}",dayTotal:"{x}",del2:"Remove",catAr:"Name (Arabic)",catEn:"Name (English)",newCat:"New category",
 cantDel:"This category has payments; move them first",today:"Today"},
-ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والأقساط والثابتة",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
-byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط والمصروفات الثابتة",planP:"الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر",fxH:"المصروفات الثابتة",fxP:"مصاريف تتكرر كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها كل شهر من مجموعتها.",addFx:"+ أضف مصروف ثابت",fxTot:"المصروفات الثابتة هذا الشهر",fxName:"المصروف",fxKind:"مصروف ثابت",fxDel:"انحذف المصروف الثابت",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط والمصروفات الثابتة هذا الشهر",inclInst:"منها ثابت {x}",newInst:"قسط جديد",
+ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والأقساط والمصروفات الثابتة",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
+byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط والمصروفات الثابتة",planP:"الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر",fxH:"المصروفات الثابتة",fxP:"مصاريف تتكرر كل أسبوع أو كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها من مجموعتها.",addFx:"+ أضف مصروف ثابت",fxTot:"المصروفات الثابتة هذا الشهر",fxName:"المصروف",fxKind:"مصروف ثابت",freq:"كل",fMonth:"شهر",fWeek:"أسبوع",wday:"اليوم",perWeek:"المبلغ كل أسبوع",perMonth:"المبلغ كل شهر",fxEveryM:"كل شهر",fxEveryW:"كل {d}",fxCalc:"{a} × {n} = {x} هذا الشهر",fxTimes:"{a} × {n}",fxDel:"انحذف المصروف الثابت",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط والمصروفات الثابتة هذا الشهر",inclInst:"منها ثابت {x}",newInst:"قسط جديد",
 income:"الدخل",addInc:"+ أضف مصدر دخل",totalInc:"إجمالي الدخل",alloc:"توزيع الدخل (الحدود)",suggest:"التوزيع المقترح",copyPrev:"انسخ من الشهر الماضي",
 language:"اللغة",currency:"العملة",cats:"التصنيفات",addCat:"+ أضف تصنيف",backup:"نسخة احتياطية",backupP:"لما تفتح التطبيق من Claude، بياناتك تنحفظ في حسابك تلقائياً وما يشوفها غيرك. وتقدر بعد تنسخ نسخة احتياطية وتلصقها هنا لاسترجاعها.",
 copyBk:"انسخ النسخة",copyCsv:"انسخ المدفوعات CSV",restore:"استرجع من النص",editPay:"تعديل الدفعة",category:"التصنيف",del:"حذف",cancel:"إلغاء",
@@ -423,11 +424,17 @@ const mDiff=(a,b)=>{const[y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").m
 const instOf=m=>S.inst.filter(i=>i.end&&(+i.amount>0)&&(!i.start||i.start<=m)&&m<=i.end);
 const fxOf=m=>S.fixed.filter(f=>(+f.amount>0)&&(!f.start||f.start<=m));
 const fixedOf=m=>instOf(m).concat(fxOf(m));
+// how many times weekday wd (0=Sunday) falls in month m
+const wdCount=(m,wd)=>{const[y,mo]=m.split("-").map(Number),n=daysIn(m);let c=0;for(let d=1;d<=n;d++)if(new Date(y,mo-1,d).getDay()===wd)c++;return c};
+const isW=f=>f.freq==="w";
+const costOf=(i,m)=>isW(i)?(+i.amount||0)*wdCount(m,+i.wd||0):(+i.amount||0);
+const wdName=d=>new Intl.DateTimeFormat(S.lang==="ar"?"ar":"en",{weekday:"long"}).format(new Date(2024,0,7+d));
+const everyW=f=>t("fxEveryW",{d:S.lang==="ar"?wdName(+f.wd||0).replace(/^ال/,""):wdName(+f.wd||0)});
 function stats(m){
   const p=plan(m),inc=incomeOf(p),tx=txOf(m),by={};
   tx.forEach(x=>by[x.g]=(by[x.g]||0)+x.amount);
-  const ins=fixedOf(m),byI={};ins.forEach(i=>{byI[i.g]=(byI[i.g]||0)+(+i.amount);by[i.g]=(by[i.g]||0)+(+i.amount)});
-  const spent=tx.filter(x=>x.g!==SAV).reduce((a,b)=>a+b.amount,0)+ins.filter(i=>i.g!==SAV).reduce((a,b)=>a+(+b.amount),0);
+  const ins=fixedOf(m),byI={};ins.forEach(i=>{const c=costOf(i,m);byI[i.g]=(byI[i.g]||0)+c;by[i.g]=(by[i.g]||0)+c});
+  const spent=tx.filter(x=>x.g!==SAV).reduce((a,b)=>a+b.amount,0)+ins.filter(i=>i.g!==SAV).reduce((a,b)=>a+costOf(b,m),0);
   const savGoal=inc*(+p.sav||0)/100,saved=by[SAV]||0;
   return{p,inc,tx,by,byI,ins,spent,savGoal,saved};
 }
@@ -505,7 +512,7 @@ function renderPay(){
     .sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
   document.getElementById("payTotal").textContent=t("payTotal",{n:tx.length,x:money(tx.reduce((a,b)=>a+b.amount,0))});
   const ins=fixedOf(view).filter(i=>!fc.value||i.g===fc.value);
-  const fixed=ins.length?`<div class="day fixed"><h3><span>${esc(t("fixedH"))}</span><span class="num">${esc(money(ins.reduce((a,b)=>a+(+b.amount),0)))}</span></h3>${ins.map(i=>`<a class="tx" href="#plan"><span class="m">${esc(i.name||t(i.end?"instName":"fxName"))}<small>${esc(cname(grpBy(i.g)))} · ${esc(i.end?t("instEnds",{m:monthName(i.end)}):t("fxKind"))}</small></span><b class="num">${esc(money(+i.amount))}</b></a>`).join("")}</div>`:"";
+  const fixed=ins.length?`<div class="day fixed"><h3><span>${esc(t("fixedH"))}</span><span class="num">${esc(money(ins.reduce((a,b)=>a+costOf(b,view),0)))}</span></h3>${ins.map(i=>`<a class="tx" href="#plan"><span class="m">${esc(i.name||t(i.end?"instName":"fxName"))}<small>${esc(cname(grpBy(i.g)))} · ${esc(i.end?t("instEnds",{m:monthName(i.end)}):isW(i)?everyW(i)+" · "+t("fxTimes",{a:money(+i.amount),n:wdCount(view,+i.wd||0)}):t("fxEveryM"))}</small></span><b class="num">${esc(money(costOf(i,view)))}</b></a>`).join("")}</div>`:"";
   if(!tx.length){document.getElementById("list").innerHTML=fixed+`<p class="empty">${esc(t("noPay"))}</p>`;return}
   const d={};tx.forEach(x=>(d[x.date]=d[x.date]||[]).push(x));
   document.getElementById("list").innerHTML=fixed+Object.keys(d).map(k=>`<div class="day"><h3><span>${esc(dayName(k))}</span><span class="num">${esc(money(d[k].reduce((a,b)=>a+b.amount,0)))}</span></h3>
@@ -540,16 +547,23 @@ function renderInst(){
     <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div><p data-info>${instInfo(i)}</p></div>`).join("");
   instTotal();
 }
+function fxInfo(f){
+  const c=costOf(f,view);
+  return isW(f)?esc(everyW(f))+` · <b>${esc(t("fxCalc",{a:money(+f.amount||0),n:wdCount(view,+f.wd||0),x:money(c)}))}</b>`
+    :esc(t("fxEveryM"))+` · <b>${esc(money(c))}</b>`;
+}
 function renderFx(){
   const go=S.groups.filter(g=>g.id!==SAV);
-  document.getElementById("fxs").innerHTML=S.fixed.map(f=>`<div class="ins" data-id="${esc(f.id)}"><div class="r fx">
+  document.getElementById("fxs").innerHTML=S.fixed.map(f=>`<div class="ins" data-id="${esc(f.id)}"><div class="r fx${isW(f)?"":" m"}">
     <label><span>${esc(t("fxName"))}</span><input data-k="name" value="${esc(f.name)}"></label>
-    <label><span>${esc(t("instAmt"))}</span><input data-k="amount" class="num" inputmode="decimal" value="${f.amount||""}" placeholder="0"></label>
+    <label><span>${esc(t(isW(f)?"perWeek":"perMonth"))}</span><input data-k="amount" class="num" inputmode="decimal" value="${f.amount||""}" placeholder="0"></label>
+    <label><span>${esc(t("freq"))}</span><select data-k="freq"><option value="m" ${isW(f)?"":"selected"}>${esc(t("fMonth"))}</option><option value="w" ${isW(f)?"selected":""}>${esc(t("fWeek"))}</option></select></label>
+    ${isW(f)?`<label><span>${esc(t("wday"))}</span><select data-k="wd">${[0,1,2,3,4,5,6].map(d=>`<option value="${d}" ${d===(+f.wd||0)?"selected":""}>${esc(wdName(d))}</option>`).join("")}</select></label>`:""}
     <label><span>${esc(t("group"))}</span><select data-k="g">${go.map(g=>`<option value="${esc(g.id)}" ${g.id===f.g?"selected":""}>${esc(cname(g))}</option>`).join("")}</select></label>
-    <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div></div>`).join("");
+    <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div><p data-info>${fxInfo(f)}</p></div>`).join("");
   fxTotal();
 }
-function fxTotal(){document.getElementById("fxTot").textContent=money(fxOf(view).reduce((a,b)=>a+(+b.amount),0))}
+function fxTotal(){document.getElementById("fxTot").textContent=money(fxOf(view).reduce((a,b)=>a+costOf(b,view),0))}
 function instTotal(){
   document.getElementById("instTotL").textContent=t("instTot");
   document.getElementById("instTot").textContent=money(instOf(view).reduce((a,b)=>a+(+b.amount),0));
@@ -649,11 +663,12 @@ document.getElementById("addInst").onclick=()=>{S.inst.push({id:uid(),name:"",am
 // fixed expenses
 const fxEl=document.getElementById("fxs");
 function fxEdit(e){const r=e.target.closest(".ins"),k=e.target.dataset.k;if(!r||!k||k==="rm")return;const f=S.fixed.find(x=>x.id===r.dataset.id);if(!f)return;touch();
-  if(k==="amount")f.amount=parseNum(e.target.value);else f[k]=e.target.value;save();fxTotal();renderDash();renderPay()}
+  if(k==="amount")f.amount=parseNum(e.target.value);else if(k==="wd")f.wd=+e.target.value;else if(k==="freq"){if(e.type!=="change")return;f.freq=e.target.value;if(f.freq==="w"&&f.wd==null)f.wd=new Date().getDay();save();renderFx();renderDash();renderPay();return}else f[k]=e.target.value;
+  save();r.querySelector("[data-info]").innerHTML=fxInfo(f);fxTotal();renderDash();renderPay()}
 fxEl.addEventListener("input",fxEdit);fxEl.addEventListener("change",fxEdit);
 fxEl.addEventListener("click",e=>{if(e.target.dataset.k!=="rm")return;const r=e.target.closest(".ins");const idx=S.fixed.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
   const[x]=S.fixed.splice(idx,1);touch();save();render();toast(t("fxDel"),()=>{S.fixed.splice(idx,0,x);save();render()})});
-document.getElementById("addFx").onclick=()=>{S.fixed.push({id:uid(),name:"",amount:0,g:"needs",start:view});touch();save();renderPlan();
+document.getElementById("addFx").onclick=()=>{S.fixed.push({id:uid(),name:"",amount:0,freq:"m",g:"needs",start:view});touch();save();renderPlan();
   const l=fxEl.querySelectorAll("input[data-k=name]");l[l.length-1].focus()};
 
 // settings
