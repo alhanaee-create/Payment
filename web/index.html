@@ -125,6 +125,8 @@ section[hidden]{display:none}
 .ins .r.vr{grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.3fr) 44px}
 @media(max-width:700px){.ins .r.vr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ins .r.vr label:first-child{grid-column:1/3}.ins .r.vr button{grid-row:1;grid-column:3}.ins .r.vr label:nth-child(4){grid-column:1/2}.ins .r.vr label:nth-child(5){grid-column:2/4}}
 .ins p.miss{color:var(--warn)}
+.lb{min-height:32px;padding:0 10px;font-size:13px;font-weight:600;border-radius:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);margin-inline-end:6px;vertical-align:middle}
+.choices{display:grid;gap:8px;margin:14px 0}.choices button{min-height:52px;font-size:17px;background:var(--panel);border:1px solid var(--line)}.choices button:hover{border-color:var(--fill)}
 .ins .r.fx{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) 44px}
 .ins .r.fx.m{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) 44px}
 @media(max-width:700px){.ins .r.fx,.ins .r.fx.m{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ins .r.fx label:first-child{grid-column:1/3}.ins .r.fx button{grid-row:1;grid-column:3}.ins .r.fx label:nth-child(4){grid-column:1/2}.ins .r.fx label:nth-child(5){grid-column:2/4}.ins .r.fx.m label:nth-child(4){grid-column:1/3}}
@@ -278,6 +280,9 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
     <div class="card">
       <h3 data-i="groups">المجموعات</h3>
       <div id="grows"></div>
+      <h3 data-i="cardsH" style="margin-top:18px">بطاقات الكريدت</h3>
+      <div id="cardrows"></div>
+      <button class="ghost" id="addCard" data-i="addCard">+ أضف بطاقة</button>
     </div>
     <div class="card">
       <h3 data-i="backup">نسخة احتياطية</h3>
@@ -292,6 +297,8 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
   </div>
 </main></section>
 
+<dialog id="ask"><h3 id="askT" style="margin-bottom:4px"></h3><p id="askP" class="note" style="margin:0"></p><div id="askB" class="choices"></div>
+  <div class="btns" style="justify-content:flex-end"><button type="button" id="askX" class="ghost" data-i="cancel">إلغاء</button></div></dialog>
 <dialog id="dlg"><form method="dialog" id="dform">
   <h3 data-i="editPay" style="margin-bottom:12px">تعديل الدفعة</h3>
   <div style="display:grid;gap:10px">
@@ -313,7 +320,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
 {
 const I18N={
 en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income, installments & expenses",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
-byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split, installments, fixed & variable expenses",planP:"Enter income, installments and fixed expenses once and they count every month",fxH:"Fixed expenses",fxP:"Costs that repeat every week or every month for the same amount, like a household allowance. Taken from their group automatically.",addFx:"+ Add fixed expense",fxTot:"Fixed expenses this month",fxName:"Expense",fxKind:"Fixed expense",vrH:"Variable expenses (bills)",vrP:"Bills that come every month with a different amount. Add the bill once, type its amount each month, and it is taken from its group.",addVr:"+ Add bill",vrTot:"Bills this month",vrType:"Bill",vrNameL:"Name (optional)",vrAmt:"Amount this month",kCC:"Credit card bill",kElec:"Electricity, water & gas bill",kTel:"Telecom bill",kOther:"Other expenses",vrKind:"Variable bill",vrLast:"Last month: {x}",vrAvg:"Average: {x}",vrNone:"No amount yet this month",vrMissing:"You haven't entered this month's amount for: {c}.",vrDel:"Bill deleted",vrDue:"Due date (day)",vrDueNone:"—",vrDueOn:"Due {d}",vrDueIn:"in {n} days",vrDueToday:"due today",vrDueTmr:"due tomorrow",vrSoon:"Bill due soon: {c}.",freq:"Every",fMonth:"Month",fWeek:"Week",wday:"Day",perWeek:"Amount each week",perMonth:"Amount each month",fxEveryM:"Every month",fxEveryW:"Every {d}",fxCalc:"{a} × {n} = {x} this month",fxTimes:"{a} × {n}",fxDel:"Fixed expense deleted",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments & expenses this month",inclInst:"incl. {x} fixed & bills",newInst:"New installment",
+byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split, installments, fixed & variable expenses",planP:"Enter income, installments and fixed expenses once and they count every month",fxH:"Fixed expenses",fxP:"Costs that repeat every week or every month for the same amount, like a household allowance. Taken from their group automatically.",addFx:"+ Add fixed expense",fxTot:"Fixed expenses this month",fxName:"Expense",fxKind:"Fixed expense",vrH:"Variable expenses (bills)",vrP:"Bills that come every month with a different amount. Add the bill once, type its amount each month, and it is taken from its group.",addVr:"+ Add bill",vrTot:"Bills this month",vrType:"Bill",vrNameL:"Name (optional)",vrAmt:"Amount this month",kCC:"Credit card bill",kElec:"Electricity, water & gas bill",kTel:"Telecom bill",kOther:"Other expenses",vrKind:"Variable bill",vrLast:"Last month: {x}",vrAvg:"Average: {x}",vrNone:"No amount yet this month",vrMissing:"You haven't entered this month's amount for: {c}.",vrDel:"Bill deleted",payQ:"How do you pay for this?",cash:"Cash",credit:"Credit card",bankQ:"Which bank is the card from?",payCash:"Paid in cash",payCard:"Credit card · {b}",change:"Change",nextCC:"Moves to next month's {b} credit card bill",ccCard:"Card: {b}",ccPick:"Pick the card",ccCarry:"+ {x} card purchases from {m} · total {y}",cardsH:"Credit cards",addCard:"+ Add card",vrDue:"Due date (day)",vrDueNone:"—",vrDueOn:"Due {d}",vrDueIn:"in {n} days",vrDueToday:"due today",vrDueTmr:"due tomorrow",vrSoon:"Bill due soon: {c}.",freq:"Every",fMonth:"Month",fWeek:"Week",wday:"Day",perWeek:"Amount each week",perMonth:"Amount each month",fxEveryM:"Every month",fxEveryW:"Every {d}",fxCalc:"{a} × {n} = {x} this month",fxTimes:"{a} × {n}",fxDel:"Fixed expense deleted",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments & expenses this month",inclInst:"incl. {x} fixed & bills",newInst:"New installment",
 income:"Income",addInc:"+ Add income source",totalInc:"Total income",alloc:"Split of income (limits)",suggest:"Suggested split",copyPrev:"Copy last month",
 language:"Language",currency:"Currency",cats:"Categories",addCat:"+ Add category",backup:"Backup",backupP:"When you open the app inside Claude, your data is saved to your account automatically and only you can see it. You can still copy a backup and paste it here to restore.",
 copyBk:"Copy backup",copyCsv:"Copy payments as CSV",restore:"Restore from text",editPay:"Edit payment",category:"Category",del:"Delete",cancel:"Cancel",
@@ -330,7 +337,7 @@ allocated:"Allocated {a}% · savings {s}% · free {f}%",overAlloc:"Over 100% by 
 incName:"Source",salary:"Salary",payTotal:"{n} payments · {x}",dayTotal:"{x}",del2:"Remove",catAr:"Name (Arabic)",catEn:"Name (English)",newCat:"New category",
 cantDel:"This category has payments; move them first",today:"Today"},
 ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والأقساط والمصروفات",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
-byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط والمصروفات الثابتة والمتغيرة",planP:"الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر",fxH:"المصروفات الثابتة",fxP:"مصاريف تتكرر كل أسبوع أو كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها من مجموعتها.",addFx:"+ أضف مصروف ثابت",fxTot:"المصروفات الثابتة هذا الشهر",fxName:"المصروف",fxKind:"مصروف ثابت",vrH:"المصروفات المتغيرة (الفواتير)",vrP:"فواتير تتكرر كل شهر بس مبلغها يتغير. تضيف الفاتورة مرة وحدة، وكل شهر تكتب مبلغها، وتنخصم من مجموعتها.",addVr:"+ أضف فاتورة",vrTot:"الفواتير هذا الشهر",vrType:"الفاتورة",vrNameL:"الاسم (اختياري)",vrAmt:"مبلغ هذا الشهر",kCC:"فاتورة الكريدت كارد",kElec:"فاتورة الكهرباء والماء والغاز",kTel:"فاتورة الاتصالات",kOther:"مصروفات أخرى",vrKind:"فاتورة متغيرة",vrLast:"الشهر الماضي: {x}",vrAvg:"المتوسط: {x}",vrNone:"ما دخلت مبلغ هذا الشهر",vrMissing:"ما دخلت مبلغ هذا الشهر لـ: {c}.",vrDel:"انحذفت الفاتورة",vrDue:"تاريخ الاستحقاق (اليوم)",vrDueNone:"—",vrDueOn:"تستحق {d}",vrDueIn:"بعد {n} أيام",vrDueToday:"تستحق اليوم",vrDueTmr:"تستحق بكرة",vrSoon:"فاتورة قريب موعدها: {c}.",freq:"كل",fMonth:"شهر",fWeek:"أسبوع",wday:"اليوم",perWeek:"المبلغ كل أسبوع",perMonth:"المبلغ كل شهر",fxEveryM:"كل شهر",fxEveryW:"كل {d}",fxCalc:"{a} × {n} = {x} هذا الشهر",fxTimes:"{a} × {n}",fxDel:"انحذف المصروف الثابت",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط والمصروفات الثابتة هذا الشهر",inclInst:"منها ثابت وفواتير {x}",newInst:"قسط جديد",
+byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط والمصروفات الثابتة والمتغيرة",planP:"الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر",fxH:"المصروفات الثابتة",fxP:"مصاريف تتكرر كل أسبوع أو كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها من مجموعتها.",addFx:"+ أضف مصروف ثابت",fxTot:"المصروفات الثابتة هذا الشهر",fxName:"المصروف",fxKind:"مصروف ثابت",vrH:"المصروفات المتغيرة (الفواتير)",vrP:"فواتير تتكرر كل شهر بس مبلغها يتغير. تضيف الفاتورة مرة وحدة، وكل شهر تكتب مبلغها، وتنخصم من مجموعتها.",addVr:"+ أضف فاتورة",vrTot:"الفواتير هذا الشهر",vrType:"الفاتورة",vrNameL:"الاسم (اختياري)",vrAmt:"مبلغ هذا الشهر",kCC:"فاتورة الكريدت كارد",kElec:"فاتورة الكهرباء والماء والغاز",kTel:"فاتورة الاتصالات",kOther:"مصروفات أخرى",vrKind:"فاتورة متغيرة",vrLast:"الشهر الماضي: {x}",vrAvg:"المتوسط: {x}",vrNone:"ما دخلت مبلغ هذا الشهر",vrMissing:"ما دخلت مبلغ هذا الشهر لـ: {c}.",vrDel:"انحذفت الفاتورة",payQ:"كيف بتدفع هذا المصروف؟",cash:"كاش",credit:"كريدت كارد",bankQ:"البطاقة من أي بنك؟",payCash:"الدفع كاش",payCard:"كريدت كارد · {b}",change:"تغيير",nextCC:"ينتقل لفاتورة كريدت كارد {b} الشهر الجاي",ccCard:"البطاقة: {b}",ccPick:"اختر البطاقة",ccCarry:"+ {x} مشتريات {m} بالبطاقة · المجموع {y}",cardsH:"بطاقات الكريدت",addCard:"+ أضف بطاقة",vrDue:"تاريخ الاستحقاق (اليوم)",vrDueNone:"—",vrDueOn:"تستحق {d}",vrDueIn:"بعد {n} أيام",vrDueToday:"تستحق اليوم",vrDueTmr:"تستحق بكرة",vrSoon:"فاتورة قريب موعدها: {c}.",freq:"كل",fMonth:"شهر",fWeek:"أسبوع",wday:"اليوم",perWeek:"المبلغ كل أسبوع",perMonth:"المبلغ كل شهر",fxEveryM:"كل شهر",fxEveryW:"كل {d}",fxCalc:"{a} × {n} = {x} هذا الشهر",fxTimes:"{a} × {n}",fxDel:"انحذف المصروف الثابت",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط والمصروفات الثابتة هذا الشهر",inclInst:"منها ثابت وفواتير {x}",newInst:"قسط جديد",
 income:"الدخل",addInc:"+ أضف مصدر دخل",totalInc:"إجمالي الدخل",alloc:"توزيع الدخل (الحدود)",suggest:"التوزيع المقترح",copyPrev:"انسخ من الشهر الماضي",
 language:"اللغة",currency:"العملة",cats:"التصنيفات",addCat:"+ أضف تصنيف",backup:"نسخة احتياطية",backupP:"لما تفتح التطبيق من Claude، بياناتك تنحفظ في حسابك تلقائياً وما يشوفها غيرك. وتقدر بعد تنسخ نسخة احتياطية وتلصقها هنا لاسترجاعها.",
 copyBk:"انسخ النسخة",copyCsv:"انسخ المدفوعات CSV",restore:"استرجع من النص",editPay:"تعديل الدفعة",category:"التصنيف",del:"حذف",cancel:"إلغاء",
@@ -378,7 +385,7 @@ function seed(sample){
     const d=new Date().getDate();const mk=x=>m+"-"+pad(Math.min(x,d));
     st.inst=[{id:uid(),name:"قسط السيارة",amount:1500,g:"cards",start:m,end:addM(m,17)},{id:uid(),name:"قسط الجوال",amount:250,g:"cards",start:addM(m,-10),end:addM(m,2)}];
     st.fixed=[{id:uid(),name:"مصروف البيت",amount:1500,g:"needs",start:m}];
-    st.vars=[{id:uid(),kind:"elec",name:"",g:"needs",start:m,due:25,amounts:{[m]:380}},{id:uid(),kind:"tel",name:"",g:"needs",start:m,due:Math.min(31,new Date().getDate()+2),amounts:{[m]:230}},{id:uid(),kind:"cc",name:"",g:"cards",start:m,due:28,amounts:{}}];
+    st.vars=[{id:uid(),kind:"elec",name:"",g:"needs",start:m,due:25,amounts:{[m]:380}},{id:uid(),kind:"tel",name:"",g:"needs",start:m,due:Math.min(31,new Date().getDate()+2),amounts:{[m]:230}},{id:uid(),kind:"cc",name:"",card:"adib",g:"cards",start:m,due:28,amounts:{}}];
     [[1,"needs",5400,"إيجار الشقة"],[1,SAV,3000,"تحويل للتوفير"],[3,"needs",410,"كارفور"],[4,"needs",120,"بنزين"],[5,"personal",64,"قهوة"],
      [8,"personal",150,"سينما"],[9,"needs",290,"لولو"],[10,"personal",185,"عشاء"],[12,"needs",110,"بنزين"],[13,"personal",48,"قهوة"],[14,"needs",90,"صيدلية"]]
      .forEach(([day,g,amount,note])=>st.tx.push({id:uid(),date:mk(day),g,amount,note}));
@@ -391,6 +398,7 @@ function migrate(st){
   if(!Array.isArray(st.inst))st.inst=[];
   if(!Array.isArray(st.fixed))st.fixed=[];
   if(!Array.isArray(st.vars))st.vars=[];
+  if(!Array.isArray(st.cards))st.cards=[{id:"adib",ar:"أديب (ADIB)",en:"ADIB"},{id:"ei",ar:"الإمارات الإسلامي (EI)",en:"Emirates Islamic (EI)"}];
   const OLDK={water:["elec","فاتورة الماء","Water bill"],net:["tel","فاتورة الإنترنت","Internet bill"]};
   st.vars.forEach(v=>{const o=OLDK[v.kind];if(o){if(!v.name)v.name=st.lang==="en"?o[2]:o[1];v.kind=o[0]}});
   DEF_GROUPS.forEach(([id,ar,en])=>{if(!st.groups.some(g=>g.id===id))st.groups.push({id,ar,en})});
@@ -446,12 +454,15 @@ const dueStr=(v,m)=>{const[y,mo]=m.split("-").map(Number);return new Intl.DateTi
 const daysTo=s=>{const[y,mo,d]=s.split("-").map(Number),n=new Date();return Math.round((new Date(y,mo-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const dueRel=(v,m)=>{if(!v.due)return"";const k=daysTo(dueDate(v,m));return k===0?t("vrDueToday"):k===1?t("vrDueTmr"):k===2&&S.lang==="ar"?"بعد يومين":k>1&&k<=10?t("vrDueIn",{n:k}):""};
 const vrActive=m=>S.vars.filter(v=>!v.start||v.start<=m);
-const vrOf=m=>vrActive(m).filter(v=>+(v.amounts||{})[m]>0);
+const vrOf=m=>vrActive(m).filter(v=>costOf(v,m)>0);
+const cardBy=id=>S.cards.find(c=>c.id===id);
+// purchases put on card c in month m-1 land on that card's bill in month m
+const carried=(v,m)=>v.kind==="cc"&&v.card?S.vars.filter(u=>u.pay==="card"&&u.card===v.card).reduce((a,u)=>a+(+(u.amounts||{})[addM(m,-1)]||0),0):0;
 const fixedOf=m=>instOf(m).concat(fxOf(m),vrOf(m));
 // how many times weekday wd (0=Sunday) falls in month m
 const wdCount=(m,wd)=>{const[y,mo]=m.split("-").map(Number),n=daysIn(m);let c=0;for(let d=1;d<=n;d++)if(new Date(y,mo-1,d).getDay()===wd)c++;return c};
 const isW=f=>f.freq==="w";
-const costOf=(i,m)=>i.amounts?(+i.amounts[m]||0):isW(i)?(+i.amount||0)*wdCount(m,+i.wd||0):(+i.amount||0);
+const costOf=(i,m)=>i.amounts?(i.pay==="card"?0:(+i.amounts[m]||0)+carried(i,m)):isW(i)?(+i.amount||0)*wdCount(m,+i.wd||0):(+i.amount||0);
 const wdName=d=>new Intl.DateTimeFormat(S.lang==="ar"?"ar":"en",{weekday:"long"}).format(new Date(2024,0,7+d));
 const everyW=f=>t("fxEveryW",{d:S.lang==="ar"?wdName(+f.wd||0).replace(/^ال/,""):wdName(+f.wd||0)});
 function stats(m){
@@ -515,7 +526,7 @@ function renderDash(){
     }
     return `<div class="cat${g.id===SAV?" savc":""}"><div class="h"><b>${esc(cname(g))}</b><span class="pct num">${pct}% · ${esc(moneyR(lim))}</span></div>
       <div class="bar" role="img" aria-label="${esc(cname(g))} ${Math.round(r*100)}%"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div>${foot}${s.byI[g.id]?`<div class="f" style="margin-top:4px"><span class="num">${esc(t("inclInst",{x:money(s.byI[g.id])}))}</span></div>`:""}</div>`}).join("");
-  const miss=view<=cm?vrActive(view).filter(v=>!(+(v.amounts||{})[view]>0)):[];
+  const miss=view<=cm?vrActive(view).filter(v=>!(+(v.amounts||{})[view]>0)&&!carried(v,view)):[];
   const soon=view===cm?vrActive(view).filter(v=>{if(!v.due)return false;const k=daysTo(dueDate(v,view));return k>=0&&k<=3}):[];
   if(soon.length)al.push(["w",t("vrSoon",{c:soon.map(v=>vrLabel(v)+" — "+dueStr(v,view)+" ("+dueRel(v,view)+")").join(S.lang==="ar"?"، ":", ")})]);
   if(miss.length)al.push(["w",t("vrMissing",{c:miss.map(vrLabel).join(S.lang==="ar"?"، ":", ")})]);
@@ -540,7 +551,7 @@ function renderPay(){
     .sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
   document.getElementById("payTotal").textContent=t("payTotal",{n:tx.length,x:money(tx.reduce((a,b)=>a+b.amount,0))});
   const ins=fixedOf(view).filter(i=>!fc.value||i.g===fc.value);
-  const fixed=ins.length?`<div class="day fixed"><h3><span>${esc(t("fixedH"))}</span><span class="num">${esc(money(ins.reduce((a,b)=>a+costOf(b,view),0)))}</span></h3>${ins.map(i=>`<a class="tx" href="#plan"><span class="m">${esc(i.amounts?vrLabel(i):(i.name||t(i.end?"instName":"fxName")))}<small>${esc(cname(grpBy(i.g)))} · ${esc(i.amounts?(i.due?t("vrDueOn",{d:dueStr(i,view)}):t("vrKind")):i.end?t("instEnds",{m:monthName(i.end)}):isW(i)?everyW(i)+" · "+t("fxTimes",{a:money(+i.amount),n:wdCount(view,+i.wd||0)}):t("fxEveryM"))}</small></span><b class="num">${esc(money(costOf(i,view)))}</b></a>`).join("")}</div>`:"";
+  const fixed=ins.length?`<div class="day fixed"><h3><span>${esc(t("fixedH"))}</span><span class="num">${esc(money(ins.reduce((a,b)=>a+costOf(b,view),0)))}</span></h3>${ins.map(i=>`<a class="tx" href="#plan"><span class="m">${esc(i.amounts?vrLabel(i):(i.name||t(i.end?"instName":"fxName")))}<small>${esc(cname(grpBy(i.g)))} · ${esc(i.amounts?(i.card&&i.kind==="cc"?cname(cardBy(i.card))+" · ":"")+(i.due?t("vrDueOn",{d:dueStr(i,view)}):t("vrKind")):i.end?t("instEnds",{m:monthName(i.end)}):isW(i)?everyW(i)+" · "+t("fxTimes",{a:money(+i.amount),n:wdCount(view,+i.wd||0)}):t("fxEveryM"))}</small></span><b class="num">${esc(money(costOf(i,view)))}</b></a>`).join("")}</div>`:"";
   if(!tx.length){document.getElementById("list").innerHTML=fixed+`<p class="empty">${esc(t("noPay"))}</p>`;return}
   const d={};tx.forEach(x=>(d[x.date]=d[x.date]||[]).push(x));
   document.getElementById("list").innerHTML=fixed+Object.keys(d).map(k=>`<div class="day"><h3><span>${esc(dayName(k))}</span><span class="num">${esc(money(d[k].reduce((a,b)=>a+b.amount,0)))}</span></h3>
@@ -595,8 +606,17 @@ function vrInfo(v){
   const a=v.amounts||{},cur=+a[view]||0,prev=+a[addM(view,-1)]||0;
   const past=Object.keys(a).filter(k=>k<view&&+a[k]>0),avg=past.length?past.reduce((x,k)=>x+(+a[k]),0)/past.length:0;
   const bits=[];if(v.due){const r=dueRel(v,view);bits.push(t("vrDueOn",{d:dueStr(v,view)})+(r&&r!==t("vrDueToday")&&r!==t("vrDueTmr")?" ("+r+")":r?" · "+r:""))}
-  if(!cur)bits.push(t("vrNone"));if(prev)bits.push(t("vrLast",{x:money(prev)}));if(past.length>1)bits.push(t("vrAvg",{x:moneyR(avg)}));
-  return esc(bits.join(" · "));
+  if(!cur&&!carried(v,view))bits.push(t("vrNone"));if(prev)bits.push(t("vrLast",{x:money(prev)}));if(past.length>1)bits.push(t("vrAvg",{x:moneyR(avg)}));
+  let html=esc(bits.join(" · "));
+  if(v.g==="personal"&&v.kind!=="cc"){
+    const c=v.pay==="card"&&cardBy(v.card);
+    html=`<button type="button" class="lb" data-k="pay">${esc(c?t("payCard",{b:cname(c)}):t("payCash"))} · ${esc(t("change"))}</button>`+(c?esc(t("nextCC",{b:cname(c)}))+(bits.length?" · ":""):"")+html;
+  }
+  if(v.kind==="cc"){
+    const c=cardBy(v.card),k=carried(v,view);
+    html=`<button type="button" class="lb" data-k="bank">${esc(c?t("ccCard",{b:cname(c)}):t("ccPick"))}</button>`+(k?`<b>${esc(t("ccCarry",{x:money(k),m:monthName(addM(view,-1)),y:money(costOf(v,view))}))}</b>`+(bits.length?" · ":""):"")+html;
+  }
+  return html;
 }
 function renderVr(){
   const go=S.groups.filter(g=>g.id!==SAV);
@@ -606,7 +626,7 @@ function renderVr(){
     <label><span>${esc(t("vrAmt"))}</span><input data-k="amt" class="num" inputmode="decimal" value="${cur||""}" placeholder="0"></label>
     <label><span>${esc(t("vrDue"))}</span><select data-k="due"><option value="">${esc(t("vrDueNone"))}</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${+v.due===i+1?"selected":""}>${i+1}</option>`).join("")}</select></label>
     <label><span>${esc(t("group"))}</span><select data-k="g">${go.map(g=>`<option value="${esc(g.id)}" ${g.id===v.g?"selected":""}>${esc(cname(g))}</option>`).join("")}</select></label>
-    <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div><p data-info class="${cur>0?"":"miss"}">${vrInfo(v)}</p></div>`}).join("");
+    <button type="button" data-k="rm" aria-label="${esc(t("del2"))}">✕</button></div><p data-info class="${cur>0||carried(v,view)?"":"miss"}">${vrInfo(v)}</p></div>`}).join("");
   vrTotal();
 }
 function vrTotal(){document.getElementById("vrTot").textContent=money(vrOf(view).reduce((a,b)=>a+costOf(b,view),0))}
@@ -631,6 +651,7 @@ function renderSet(){
   document.getElementById("cur").innerHTML=Object.keys(CUR).map(k=>`<option value="${k}">${k} · ${CUR[k][0]}</option>`).join("");
   document.getElementById("cur").value=S.currency;
   document.getElementById("grows").innerHTML=S.groups.map(g=>`<div class="crow" data-g="${esc(g.id)}" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><input data-k="ar" dir="rtl" value="${esc(g.ar)}" aria-label="${esc(t("catAr"))}"><input data-k="en" dir="ltr" value="${esc(g.en)}" aria-label="${esc(t("catEn"))}"></div>`).join("");
+  document.getElementById("cardrows").innerHTML=S.cards.map(c=>`<div class="crow" data-c="${esc(c.id)}" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><input data-k="ar" dir="rtl" value="${esc(c.ar)}" aria-label="${esc(t("catAr"))}"><input data-k="en" dir="ltr" value="${esc(c.en)}" aria-label="${esc(t("catEn"))}"></div>`).join("");
   document.getElementById("bk").value=JSON.stringify(S);
 }
 
@@ -711,12 +732,36 @@ document.getElementById("addInst").onclick=()=>{S.inst.push({id:uid(),name:"",am
 const vrEl=document.getElementById("vrs");
 function vrEdit(e){const r=e.target.closest(".ins"),k=e.target.dataset.k;if(!r||!k||k==="rm")return;const v=S.vars.find(x=>x.id===r.dataset.id);if(!v)return;touch();
   if(k==="amt"){v.amounts=v.amounts||{};const n=parseNum(e.target.value);if(n>0)v.amounts[view]=n;else delete v.amounts[view]}
-  else if(k==="kind"){if(e.type!=="change")return;v.kind=e.target.value;const d=VKINDS.find(x=>x[0]===v.kind);if(d)v.g=d[2];save();renderVr();renderDash();renderPay();return}
+  else if(k==="kind"){if(e.type!=="change")return;v.kind=e.target.value;const d=VKINDS.find(x=>x[0]===v.kind);if(d)v.g=d[2];
+    if(v.kind==="cc"){delete v.pay}else delete v.card;
+    if(v.g==="personal"&&v.kind!=="cc"){save();renderVr();choosePay(v);return}delete v.pay;save();renderVr();renderDash();renderPay();return}
   else if(k==="due"){const n=+e.target.value;if(n)v.due=n;else delete v.due}
+  else if(k==="g"){if(e.type!=="change")return;v.g=e.target.value;if(v.g==="personal"&&v.kind!=="cc"){save();renderVr();choosePay(v);return}delete v.pay;delete v.card;save();renderVr();renderDash();renderPay();return}
   else v[k]=e.target.value;
-  save();const p=r.querySelector("[data-info]");p.innerHTML=vrInfo(v);p.className=+(v.amounts||{})[view]>0?"":"miss";vrTotal();renderDash();renderPay()}
+  save();const p=r.querySelector("[data-info]");p.innerHTML=vrInfo(v);p.className=+(v.amounts||{})[view]>0||carried(v,view)?"":"miss";vrTotal();renderDash();renderPay()}
 vrEl.addEventListener("input",vrEdit);vrEl.addEventListener("change",vrEdit);
-vrEl.addEventListener("click",e=>{if(e.target.dataset.k!=="rm")return;const r=e.target.closest(".ins");const idx=S.vars.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
+// a small window with big choices; resolves the picked value, or null if cancelled
+const askD=document.getElementById("ask");let askRes=null;
+function ask(title,sub,opts){return new Promise(res=>{askRes=res;document.getElementById("askT").textContent=title;document.getElementById("askP").textContent=sub||"";
+  document.getElementById("askB").innerHTML=opts.map(o=>`<button type="button" data-v="${esc(o[0])}">${esc(o[1])}</button>`).join("");askD.showModal()})}
+document.getElementById("askB").onclick=e=>{const b=e.target.closest("button");if(!b)return;const r=askRes;askRes=null;askD.close();r&&r(b.dataset.v)};
+document.getElementById("askX").onclick=()=>askD.close();
+askD.addEventListener("close",()=>{if(askRes&&!askD.open){const r=askRes;askRes=null;r(null)}});
+// make sure card c has a credit card bill to land on
+function linkCcBill(c){if(S.vars.some(x=>x.kind==="cc"&&x.card===c))return;const free=S.vars.find(x=>x.kind==="cc"&&!x.card);
+  if(free)free.card=c;else S.vars.push({id:uid(),kind:"cc",name:"",card:c,g:"cards",start:view,amounts:{}})}
+async function choosePay(v){
+  const m=await ask(t("payQ"),vrLabel(v),[["cash",t("cash")],["card",t("credit")]]);
+  if(m==="card"){
+    const c=await ask(t("bankQ"),vrLabel(v),S.cards.map(c=>[c.id,cname(c)]));
+    if(c){v.pay="card";v.card=c;linkCcBill(c);touch();save();renderVr();renderDash();renderPay();toast(t("nextCC",{b:cname(cardBy(c))}));return}
+  }
+  if(m==="cash"||!v.pay){v.pay="cash";delete v.card}
+  touch();save();renderVr();renderDash();renderPay();
+}
+async function chooseBank(v){const c=await ask(t("bankQ"),vrLabel(v),S.cards.map(c=>[c.id,cname(c)]));if(!c)return;v.card=c;touch();save();renderVr();renderDash();renderPay()}
+vrEl.addEventListener("click",e=>{const k=e.target.dataset.k;if(k==="pay"||k==="bank"){const v=S.vars.find(x=>x.id===e.target.closest(".ins").dataset.id);if(v)(k==="pay"?choosePay:chooseBank)(v);return}
+  if(k!=="rm")return;const r=e.target.closest(".ins");const idx=S.vars.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
   const[x]=S.vars.splice(idx,1);touch();save();render();toast(t("vrDel"),()=>{S.vars.splice(idx,0,x);save();render()})});
 document.getElementById("addVr").onclick=()=>{S.vars.push({id:uid(),kind:"cc",name:"",g:"cards",start:view,amounts:{}});touch();save();renderPlan();
   const l=vrEl.querySelectorAll("input[data-k=amt]");l[l.length-1].focus()};
@@ -735,6 +780,8 @@ document.getElementById("addFx").onclick=()=>{S.fixed.push({id:uid(),name:"",amo
 // settings
 document.getElementById("segLang").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;save();render()};
 document.getElementById("cur").onchange=e=>{S.currency=e.target.value;S.curPicked=true;save();render()};
+document.getElementById("cardrows").addEventListener("change",e=>{const c=cardBy(e.target.closest(".crow").dataset.c);if(!c||!e.target.dataset.k)return;c[e.target.dataset.k]=e.target.value.trim();save();render()});
+document.getElementById("addCard").onclick=()=>{const id=uid();S.cards.push({id,ar:"بطاقة جديدة",en:"New card"});save();render();const i=document.querySelector(`#cardrows [data-c="${id}"] input`);i&&i.select()};
 document.getElementById("grows").addEventListener("change",e=>{const g=grpBy(e.target.closest(".crow").dataset.g);if(!g||!e.target.dataset.k)return;g[e.target.dataset.k]=e.target.value.trim();save();render()});
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){const b=document.getElementById("bk");b.value=txt;b.select();toast(t("copyFail"))}}
 document.getElementById("bkCopy").onclick=()=>copy(JSON.stringify(S));
