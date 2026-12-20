@@ -801,7 +801,7 @@ document.getElementById("toastBtn").onclick=()=>{undoFn&&undoFn();document.getEl
 document.getElementById("lang").onclick=()=>{S.lang=S.lang==="ar"?"en":"ar";save();render()};
 document.getElementById("prev").onclick=()=>{view=addM(view,-1);render()};
 document.getElementById("next").onclick=()=>{view=addM(view,1);render()};
-document.getElementById("clearSample").onclick=()=>{const l=S.lang,c=S.currency;S=seed(false);S.lang=l;S.currency=c;S.curPicked=true;view=mOf(todayS());save();render();location.hash="#plan"};
+document.getElementById("clearSample").onclick=()=>{const l=S.lang,c=S.currency;S=migrate(seed(false));S.lang=l;S.currency=c;S.curPicked=true;view=mOf(todayS());save();render();location.hash="#plan"};
 window.addEventListener("hashchange",route);
 
 document.getElementById("qChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;qG=b.dataset.c;
@@ -969,6 +969,12 @@ async function cloudPush(){
   if(pushing){clearTimeout(pushT);pushT=setTimeout(cloudPush,500);return}
   pushing=true;
   try{
+    // if the saved copy changed elsewhere (another device, or Claude), keep those changes
+    // for every part you did not change here
+    try{const rs=await cloud.stateRef.get();if(rs.exists&&pushed.state){const rj=JSON.stringify(rs.data());if(rj!==pushed.state){
+      const base=JSON.parse(pushed.state),rem=rs.data(),loc=statePart();let ch=false;
+      for(const k of new Set([...Object.keys(base),...Object.keys(rem)]))if(JSON.stringify(loc[k])===JSON.stringify(base[k])&&JSON.stringify(rem[k])!==JSON.stringify(base[k])){if(rem[k]===undefined)delete S[k];else S[k]=JSON.parse(JSON.stringify(rem[k]));ch=true}
+      pushed.state=rj;if(ch){S=migrate(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}}}}catch(e){}
     const jobs=[],st=JSON.stringify(statePart());
     if(pushed.state!==st)jobs.push(["state",cloud.stateRef,{...statePart()},st]);
     const by=txByMonth(),months=new Set([...Object.keys(by),...Object.keys(pushed).filter(k=>k!=="state")]);
@@ -977,7 +983,7 @@ async function cloudPush(){
       try{await ref.set(body)}catch(e){if(e&&e.code==="unavailable"){await new Promise(r=>setTimeout(r,800+Math.random()*800));await ref.set(body)}else throw e}
       pushed[k]=j;
     }
-    setSync("syOk");
+    pushT=null;setSync("syOk");
   }catch(e){setSync(e&&e.code==="quota_exceeded"?"syFull":"syErr")}
   pushing=false;
 }
@@ -1008,6 +1014,15 @@ async function cloudInit(){
     }else setSync("syErr");
   }catch(e){clearTimeout(timer);setSync("syErr")}
 }
+// coming back to the app: pick up what was saved elsewhere, if nothing here is waiting to save
+async function cloudPull(){
+  if(!cloud||!cloudReady||pushing||pushT&&syncKey==="syBusy")return;
+  try{const ss=await cloud.stateRef.get();if(!ss.exists)return;const rj=JSON.stringify(ss.data());if(rj===pushed.state)return;
+    const ms=await cloud.txm.get();const st={...ss.data(),tx:[]};
+    ms.docs.forEach(d=>{const b=d.data();if(b&&Array.isArray(b.tx))st.tx.push(...b.tx.map(x=>({...x})))});
+    pushed.state=rj;ms.docs.forEach(d=>pushed[d.id]=JSON.stringify(d.data()));
+    S=migrate(JSON.parse(JSON.stringify(st)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();setSync("syOk")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)cloudPull()});addEventListener("focus",cloudPull);
 const _render=render;render=function(){_render();document.getElementById("sync").textContent=t(syncKey)};
 
 // keep "today" right if the app stays open past midnight
