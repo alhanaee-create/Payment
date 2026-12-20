@@ -603,8 +603,8 @@ function renderDash(){
     return `<div class="cat${g.id===SAV?" savc":""}"><div class="h"><b>${esc(cname(g))}</b><span class="pct num">${pct}% · ${esc(moneyR(lim))}</span></div>
       <div class="bar" role="img" aria-label="${esc(cname(g))} ${Math.round(r*100)}%"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div>${foot}${s.byI[g.id]?`<div class="f" style="margin-top:4px"><span class="num">${esc(t("inclInst",{x:money(s.byI[g.id])}))}</span></div>`:""}</div>`}).join("");
   const miss=view<=cm?vrActive(view).filter(v=>!(+(v.amounts||{})[view]>0)&&!carried(v,view)):[];
-  const soon=view===cm?vrActive(view).filter(v=>{if(!v.due||v.pay==="card"||paidOn(v,view))return false;const k=daysTo(dueDate(v,view));return k>=0&&k<=3}):[];
-  const iSoon=view===cm?instOf(view).filter(i=>{if(!i.day||paidOn(i,view))return false;const k=daysTo(view+"-"+pad(Math.min(+i.day,daysIn(view))));return k>=0&&k<=3}):[];
+  const soon=view===cm?vrActive(view).filter(v=>{if(!v.due||v.pay==="card"||paidOn(v,view))return false;const k=daysTo(dueDate(v,view));return k>=0&&k<=2}):[];
+  const iSoon=view===cm?instOf(view).filter(i=>{if(!i.day||paidOn(i,view))return false;const k=daysTo(view+"-"+pad(Math.min(+i.day,daysIn(view))));return k>=0&&k<=2}):[];
   const fSoon=view===cm?fxOf(view).map(f=>{let d="";
       if(isW(f)){d=fxOcc(f,view).find(x=>{const k=daysTo(x);return k>=0&&k<=2&&!(f.paid||{})[x]})||""}
       else if(f.day&&!paidOn(f,view)){const x=view+"-"+pad(Math.min(+f.day,daysIn(view))),k=daysTo(x);if(k>=0&&k<=3)d=x}
