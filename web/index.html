@@ -504,6 +504,9 @@ const dueDate=(v,m)=>m+"-"+pad(dueDay(v,m));
 const dueStr=(v,m)=>{const[y,mo]=m.split("-").map(Number);return new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{day:"numeric",month:"long"}).format(new Date(y,mo-1,dueDay(v,m)))};
 const daysTo=s=>{const[y,mo,d]=s.split("-").map(Number),n=new Date();return Math.round((new Date(y,mo-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const dueRel=(v,m)=>{if(!v.due)return"";const k=daysTo(dueDate(v,m));return k===0?t("vrDueToday"):k===1?t("vrDueTmr"):k===2&&S.lang==="ar"?"بعد يومين":k>1&&k<=10?t("vrDueIn",{n:k}):""};
+// when you pressed paid: that is when the money left the account
+const paidTs=(o,k)=>(o.paid||{})[k]?+((o.paidTs||{})[k])||0:0;
+const stampPaid=(o,k)=>{o.paidTs=o.paidTs||{};if((o.paid||{})[k]){if(!o.paidTs[k])o.paidTs[k]=Date.now()}else delete o.paidTs[k]};
 const paidOn=(v,m)=>(v.paid||{})[m]||"";
 const dShort=s=>{const[y,mo,d]=s.split("-").map(Number);return new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{day:"numeric",month:"long"}).format(new Date(y,mo-1,d))};
 // dates in month m that a weekly fixed expense falls on
@@ -523,24 +526,24 @@ const outSince=a=>S.tx.filter(x=>x.pay==="acct:"+a.id&&x.ts>(a.baseTs||0)).reduc
 const inSince=a=>S.moves.filter(m=>m.to===a.id&&m.ts>(a.baseTs||0)).reduce((s,m)=>s+m.amount,0);
 // installments and bills set to come off an account: one deduction per month on its day
 const autoDay=(i,m)=>Math.min(+(i.amounts?i.due:i.day)||1,daysIn(m));
-function autoList(a,from,to){ // deductions dated after `from` (exclusive) up to `to` (inclusive), YYYY-MM-DD
+function autoList(a,from,to,fromTs){ // deductions dated after `from` (exclusive) up to `to` (inclusive), YYYY-MM-DD
   const out=[];if(!from)return out;
   for(let m=from.slice(0,7);m<=to.slice(0,7);m=addM(m,1)){
-    instOf(m).filter(i=>i.acct===a.id).forEach(i=>{const dd=m+"-"+pad(autoDay(i,m)),pd=paidOn(i,m);out.push({n:i.name,x:+i.amount||0,d:pd&&pd<dd?pd:dd})});
+    instOf(m).filter(i=>i.acct===a.id).forEach(i=>{const dd=m+"-"+pad(autoDay(i,m)),pd=paidOn(i,m),pt=paidTs(i,m);out.push({n:i.name,x:+i.amount||0,d:pt?pd:pd&&pd<dd?pd:dd,ts:pt})});
     fxOf(m).filter(f=>f.acct&&(f.acct===a.id||f.to===a.id)).forEach(f=>{const x=(f.acct===a.id?1:-1)*(+f.amount||0);
-      if(isW(f))fxOcc(f,m).forEach(dd=>{const pd=(f.paid||{})[dd];out.push({n:f.name,x,d:pd&&pd<dd?pd:dd})});
-      else{const dd=m+"-"+pad(autoDay(f,m)),pd=paidOn(f,m);out.push({n:f.name,x,d:pd&&pd<dd?pd:dd})}});
-    vrActive(m).filter(v=>v.acct===a.id&&v.pay!=="card").forEach(v=>{const x=costOf(v,m);if(x>0){const dd=m+"-"+pad(autoDay(v,m)),pd=paidOn(v,m);out.push({n:vrLabel(v),x,d:pd&&pd<dd?pd:dd})}});
+      if(isW(f))fxOcc(f,m).forEach(dd=>{const pd=(f.paid||{})[dd],pt=paidTs(f,dd);out.push({n:f.name,x,d:pt?pd:pd&&pd<dd?pd:dd,ts:pt})});
+      else{const dd=m+"-"+pad(autoDay(f,m)),pd=paidOn(f,m),pt=paidTs(f,m);out.push({n:f.name,x,d:pt?pd:pd&&pd<dd?pd:dd,ts:pt})}});
+    vrActive(m).filter(v=>v.acct===a.id&&v.pay!=="card").forEach(v=>{const x=costOf(v,m);if(x>0){const dd=m+"-"+pad(autoDay(v,m)),pd=paidOn(v,m),pt=paidTs(v,m);out.push({n:vrLabel(v),x,d:pt?pd:pd&&pd<dd?pd:dd,ts:pt})}});
   }
-  return out.filter(o=>o.d>from&&o.d<=to)}
+  return out.filter(o=>o.ts?o.ts>(fromTs||0)&&o.d<=to:o.d>from&&o.d<=to)}
 // salary landed: recorded only when you press the button
 const salGot=(i,m)=>S.moves.find(x=>x.kind==="sal"&&x.inc===i.id&&x.m===m);
 const salDate=(i,m)=>m+"-"+pad(Math.min(+i.day||1,daysIn(m)));
 const incName=i=>(i.name||"").trim()||t("salary");
 const sumP=l=>l.reduce((s,o)=>s+Math.max(0,o.x),0),sumN=l=>l.reduce((s,o)=>s+Math.max(0,-o.x),0);
-const autoL=a=>a.baseTs==null?[]:autoList(a,ymd(new Date(a.baseTs)),todayS());
+const autoL=a=>a.baseTs==null?[]:autoList(a,ymd(new Date(a.baseTs)),todayS(),a.baseTs);
 const autoOut=a=>sumP(autoL(a)),autoIn=a=>sumN(autoL(a));
-const nextL=a=>{if(a.baseTs==null)return[];const n=todayS(),b=ymd(new Date(a.baseTs));return autoList(a,n>b?n:b,mOf(n)+"-31")};
+const nextL=a=>{if(a.baseTs==null)return[];const n=todayS(),b=ymd(new Date(a.baseTs));return autoList(a,n>b?n:b,mOf(n)+"-31",Date.now())};
 const autoNext=a=>sumP(nextL(a)),autoNextIn=a=>sumN(nextL(a));
 const balOf=a=>(+a.base||0)-outSince(a)-autoOut(a)+inSince(a)+autoIn(a);
 // purchases put on card c in month m-1 land on that card's bill in month m
@@ -879,7 +882,7 @@ function instEdit(e,final){const r=e.target.closest(".ins"),k=e.target.dataset.k
   save();r.querySelector("[data-info]").innerHTML=instInfo(i);r.classList.toggle("done",!!i.end&&i.end<view);instTotal();renderDash();renderPay()}
 insEl.addEventListener("input",e=>instEdit(e,false));insEl.addEventListener("change",e=>instEdit(e,true));
 insEl.addEventListener("click",e=>{const pk=e.target.closest("[data-k]");if(pk&&pk.dataset.k==="paid"){const i=S.inst.find(x=>x.id===e.target.closest(".ins").dataset.id);if(!i)return;i.paid=i.paid||{};const was=i.paid[view];
-    const rr=()=>{save();renderInst();renderDash();renderPay()};
+    const rr=()=>{stampPaid(i,view);save();renderInst();renderDash();renderPay()};
     if(was)delete i.paid[view];else i.paid[view]=view===mOf(todayS())?todayS():view+"-"+pad(Math.min(+i.day||1,daysIn(view)));
     touch();rr();toast(t(was?"paidUndone":"paidDone",{c:i.name||t("instName")}),()=>{if(was)i.paid[view]=was;else delete i.paid[view];rr()});return}
   if(e.target.dataset.k!=="rm")return;const r=e.target.closest(".ins");const idx=S.inst.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
@@ -923,7 +926,7 @@ async function chooseBank(v){const c=await ask(t("bankQ"),vrLabel(v),S.cards.map
 vrEl.addEventListener("click",e=>{const k=e.target.closest("[data-k]")?.dataset.k;
   if(k==="paid"){const v=S.vars.find(x=>x.id===e.target.closest(".ins").dataset.id);if(!v)return;v.paid=v.paid||{};const was=v.paid[view];
     if(was)delete v.paid[view];else v.paid[view]=view===mOf(todayS())?todayS():view+"-"+pad(Math.min(+v.due||1,daysIn(view)));
-    touch();save();renderVr();renderDash();renderPay();toast(t(was?"paidUndone":"paidDone",{c:vrLabel(v)}),()=>{if(was)v.paid[view]=was;else delete v.paid[view];save();renderVr();renderDash();renderPay()});return}if(k==="pay"||k==="bank"){const v=S.vars.find(x=>x.id===e.target.closest(".ins").dataset.id);if(v)(k==="pay"?choosePay:chooseBank)(v);return}
+    stampPaid(v,view);touch();save();renderVr();renderDash();renderPay();toast(t(was?"paidUndone":"paidDone",{c:vrLabel(v)}),()=>{if(was)v.paid[view]=was;else delete v.paid[view];stampPaid(v,view);save();renderVr();renderDash();renderPay()});return}if(k==="pay"||k==="bank"){const v=S.vars.find(x=>x.id===e.target.closest(".ins").dataset.id);if(v)(k==="pay"?choosePay:chooseBank)(v);return}
   if(k!=="rm")return;const r=e.target.closest(".ins");const idx=S.vars.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
   const[x]=S.vars.splice(idx,1);touch();save();render();toast(t("vrDel"),()=>{S.vars.splice(idx,0,x);save();render()})});
 document.getElementById("addVr").onclick=()=>{S.vars.push({id:uid(),kind:"cc",name:"",g:"cards",start:view,amounts:{},acct:acctBy("adib")?"adib":undefined});touch();save();renderPlan();
@@ -937,7 +940,7 @@ function fxEdit(e){const r=e.target.closest(".ins"),k=e.target.dataset.k;if(!r||
   save();r.querySelector("[data-info]").innerHTML=fxInfo(f);fxTotal();renderDash();renderPay()}
 fxEl.addEventListener("input",fxEdit);fxEl.addEventListener("change",fxEdit);
 fxEl.addEventListener("click",e=>{const pk=e.target.closest("[data-k]");if(pk&&pk.dataset.k==="paid"){const f=S.fixed.find(x=>x.id===e.target.closest(".ins").dataset.id);if(!f)return;f.paid=f.paid||{};
-    const key=pk.dataset.d,was=f.paid[key],rr=()=>{save();renderFx();renderDash();renderPay()};
+    const key=pk.dataset.d,was=f.paid[key],rr=()=>{stampPaid(f,key);save();renderFx();renderDash();renderPay()};
     if(was)delete f.paid[key];else{const n=todayS();f.paid[key]=key.length===7?(key===mOf(n)?n:key+"-"+pad(Math.min(+f.day||1,daysIn(key)))):(key<n?key:n)}
     touch();rr();toast(t(was?"paidUndone":"paidDone",{c:f.name||t("fxName")}),()=>{if(was)f.paid[key]=was;else delete f.paid[key];rr()});return}
   if(e.target.dataset.k!=="rm")return;const r=e.target.closest(".ins");const idx=S.fixed.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
