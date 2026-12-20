@@ -451,9 +451,10 @@ function migrate(st){
     // bills and installments come off the ADIB current account
     if(A.some(x=>x.id==="adib")){(st.inst||[]).forEach(i=>{if(!i.acct)i.acct="adib"});(st.vars||[]).forEach(v=>{if(!v.acct&&v.pay!=="card")v.acct="adib"})}}
   if(!Array.isArray(st.moves))st.moves=[];
-  if(!Array.isArray(st.cards))st.cards=[{id:"adib",ar:"أديب (ADIB)",en:"ADIB"},{id:"ei",ar:"أبوظبي التجاري (ADCB)",en:"ADCB"}];
+  if(!Array.isArray(st.cards))st.cards=[{id:"adib",ar:"أديب (ADIB)",en:"ADIB"},{id:"ei",ar:"الإمارات الإسلامي (EI)",en:"Emirates Islamic (EI)"}];
   // the second card was a guess ("EI"); the bank is ADCB
-  st.cards.forEach(c=>{if(c.id==="ei"&&c.ar==="الإمارات الإسلامي (EI)"){c.ar="أبوظبي التجاري (ADCB)";c.en="ADCB"}});
+  // the second credit card is Emirates Islamic (the ADCB accounts are debit only)
+  st.cards.forEach(c=>{if(c.id==="ei"&&/ADCB/.test(c.ar+c.en)){c.ar="الإمارات الإسلامي (EI)";c.en="Emirates Islamic (EI)"}});
   const OLDK={water:["elec","فاتورة الماء","Water bill"],net:["tel","فاتورة الإنترنت","Internet bill"]};
   st.vars.forEach(v=>{const o=OLDK[v.kind];if(o){if(!v.name)v.name=st.lang==="en"?o[2]:o[1];v.kind=o[0]}});
   DEF_GROUPS.forEach(([id,ar,en])=>{if(!st.groups.some(g=>g.id===id))st.groups.push({id,ar,en})});
