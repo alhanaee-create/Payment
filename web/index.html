@@ -606,7 +606,7 @@ function renderDash(){
   const soon=view===cm?vrActive(view).filter(v=>{if(!v.due||v.pay==="card"||paidOn(v,view))return false;const k=daysTo(dueDate(v,view));return k>=0&&k<=3}):[];
   const iSoon=view===cm?instOf(view).filter(i=>{if(!i.day||paidOn(i,view))return false;const k=daysTo(view+"-"+pad(Math.min(+i.day,daysIn(view))));return k>=0&&k<=3}):[];
   const fSoon=view===cm?fxOf(view).map(f=>{let d="";
-      if(isW(f)){d=fxOcc(f,view).find(x=>{const k=daysTo(x);return k>=0&&k<=1&&!(f.paid||{})[x]})||""}
+      if(isW(f)){d=fxOcc(f,view).find(x=>{const k=daysTo(x);return k>=0&&k<=2&&!(f.paid||{})[x]})||""}
       else if(f.day&&!paidOn(f,view)){const x=view+"-"+pad(Math.min(+f.day,daysIn(view))),k=daysTo(x);if(k>=0&&k<=3)d=x}
       return d?[f,d]:null}).filter(Boolean):[];
   if(fSoon.length)al.push(["w",t("fxSoon",{c:fSoon.map(([f,d])=>{const k=daysTo(d);return(f.name||t("fxName"))+" — "+dShort(d)+" ("+(k===0?t("vrDueToday"):k===1?t("vrDueTmr"):k===2&&S.lang==="ar"?"بعد يومين":t("vrDueIn",{n:k}))+")"}).join(S.lang==="ar"?"، ":", ")})]);
