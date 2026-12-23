@@ -56,6 +56,7 @@ nav a.on{background:var(--bg);color:var(--ink)}
 .split i{display:block;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px;color:#d8e8e2}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;background:var(--c)}
+.hero:has(#quick[hidden]){grid-template-columns:minmax(0,1fr)}
 .quick{background:var(--lime);color:#0d2a23;border-radius:18px;padding:18px;align-self:start}
 .quick h2{font-size:20px;margin-bottom:12px}
 .quick label{color:#335247}
@@ -231,7 +232,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
         <div class="split" id="split"></div>
         <div class="legend" id="splitLegend"></div>
       </div>
-      <form class="quick" id="quick">
+      <form class="quick" id="quick" hidden>
         <h2 data-i="addPay">سجّل دفعة</h2>
         <label><span data-i="amount">المبلغ</span><input id="qAmt" class="amt num" inputmode="decimal" autocomplete="off" placeholder="0" required></label>
         <div class="chips" id="qChips"></div>
@@ -684,7 +685,7 @@ function renderDash(){
       else if(f.day&&!paidOn(f,view)){const x=view+"-"+pad(Math.min(+f.day,daysIn(view))),k=daysTo(x);if(k>=0&&k<=2)d=x}
       return d?[f,d]:null}).filter(Boolean):[];
   if(view===cm)plan(cm).incomes.filter(i=>i.acct&&acctBy(i.acct)&&!salGot(i,cm)&&daysTo(salDate(i,cm))<=0).forEach(i=>al.push(["w",t("salLate",{n:incName(i),d:dShort(salDate(i,cm)),a:cname(acctBy(i.acct))})]));
-  if(fSoon.length)al.push(["w",t("fxSoon",{c:fSoon.map(([f,d])=>{const k=daysTo(d);return(f.name||t("fxName"))+" — "+dShort(d)+" ("+(k===0?t("vrDueToday"):k===1?t("vrDueTmr"):k===2&&S.lang==="ar"?"بعد يومين":t("vrDueIn",{n:k}))+")"}).join(S.lang==="ar"?"، ":", ")})]);
+  if(false&&fSoon.length)al.push(["w",t("fxSoon",{c:fSoon.map(([f,d])=>{const k=daysTo(d);return(f.name||t("fxName"))+" — "+dShort(d)+" ("+(k===0?t("vrDueToday"):k===1?t("vrDueTmr"):k===2&&S.lang==="ar"?"بعد يومين":t("vrDueIn",{n:k}))+")"}).join(S.lang==="ar"?"، ":", ")})]);
   if(iSoon.length)al.push(["w",t("instSoon",{c:iSoon.map(i=>{const v={due:i.day};return(i.name||t("instName"))+" — "+dueStr(v,view)+" ("+dueRel(v,view)+")"}).join(S.lang==="ar"?"، ":", ")})]);
   if(soon.length)al.push(["w",t("vrSoon",{c:soon.map(v=>vrLabel(v)+" — "+dueStr(v,view)+" ("+dueRel(v,view)+")").join(S.lang==="ar"?"، ":", ")})]);
   if(miss.length)al.push(["w",t("vrMissing",{c:miss.map(vrLabel).join(S.lang==="ar"?"، ":", ")})]);
