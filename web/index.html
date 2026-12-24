@@ -513,7 +513,9 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.months
 let S=load()||seed(true);
 if(S.currency==="SAR"&&!S.curPicked)S.currency="AED";
 S=migrate(S);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudQueue==="function")cloudQueue()};
+// inside the iPhone app the page also hands each save to the app, which keeps a copy on the phone
+const nativeMsg=(name,body)=>{try{const h=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers[name];if(h){h.postMessage(body);return true}}catch(e){}return false};
+const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}nativeMsg("store",j);if(typeof cloudQueue==="function")cloudQueue()};
 save();
 let view=mOf(todayS());
 
@@ -1041,7 +1043,7 @@ document.getElementById("cur").onchange=e=>{S.currency=e.target.value;S.curPicke
 document.getElementById("cardrows").addEventListener("change",e=>{const c=cardBy(e.target.closest(".crow").dataset.c);if(!c||!e.target.dataset.k)return;c[e.target.dataset.k]=e.target.value.trim();save();render()});
 document.getElementById("addCard").onclick=()=>{const id=uid();S.cards.push({id,ar:"بطاقة جديدة",en:"New card"});save();render();const i=document.querySelector(`#cardrows [data-c="${id}"] input`);i&&i.select()};
 document.getElementById("grows").addEventListener("change",e=>{const g=grpBy(e.target.closest(".crow").dataset.g);if(!g||!e.target.dataset.k)return;g[e.target.dataset.k]=e.target.value.trim();save();render()});
-async function copy(txt){try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){const b=document.getElementById("bk");b.value=txt;b.select();toast(t("copyFail"))}}
+async function copy(txt){if(nativeMsg("copy",txt)){toast(t("copied"));return}try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){const b=document.getElementById("bk");b.value=txt;b.select();toast(t("copyFail"))}}
 document.getElementById("bkCopy").onclick=()=>copy(JSON.stringify(S));
 document.getElementById("bkCsv").onclick=()=>{const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
   copy(["date,amount,currency,group,note"].concat(S.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,x.amount,S.currency,cname(grpBy(x.g)),x.note||""].map(v=>q(String(v))).join(","))).join("\n"))};
