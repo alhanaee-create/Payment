@@ -41,7 +41,9 @@ header{background:var(--hero);color:var(--heroink)}
 .top button{background:rgba(255,255,255,.12);color:#fff;min-width:44px}
 .today{font-size:15px;font-weight:600;color:#e6f5c8;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;white-space:nowrap}
 .month{display:flex;align-items:center;gap:6px}
-.month span{min-width:9em;text-align:center;font-weight:600}
+.month .ml{min-width:9em;text-align:center;display:flex;flex-direction:column;line-height:1.15}.month #mlabel{font-weight:600}.month #mrange{font-size:.72rem;opacity:.75;font-weight:500}
+.hint{color:var(--mute);font-size:.85rem;margin:4px 0 0}
+.cyc{display:flex;flex-direction:column;gap:4px;margin-top:14px}
 nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
 nav a{flex:none;color:#cfe3dc;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap}
 nav a.on{background:var(--bg);color:var(--ink)}
@@ -211,7 +213,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
   <div class="wrap top">
     <div class="brand"><span data-i="brand">ميزانيتي</span><small id="sync" role="status"></small></div>
     <div class="today num" id="today" role="status"></div>
-    <div class="month"><button id="prev" aria-label="Previous month">‹</button><span id="mlabel" class="num"></span><button id="next" aria-label="Next month">›</button></div>
+    <div class="month"><button id="prev" aria-label="Previous month">‹</button><span class="ml"><span id="mlabel" class="num"></span><small id="mrange" hidden></small></span><button id="next" aria-label="Next month">›</button></div>
     <button id="lang" aria-label="Language">English</button>
   </div>
   <div class="wrap"><nav id="nav">
@@ -350,6 +352,8 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
       <div class="seg" id="segLang"><button data-l="ar">العربية</button><button data-l="en">English</button></div>
       <h3 data-i="currency" style="margin-top:18px">العملة</h3>
       <select id="cur"></select>
+      <label class="cyc"><span data-i="cycL">بداية الشهر (الدورة تبدأ يوم)</span><select id="cycSel"></select></label>
+      <p class="hint" data-i="cycP">مثلاً ٢٥: دورة يناير تبدأ ٢٥ ديسمبر وتخلص ٢٤ يناير.</p>
     </div>
     <div class="card">
       <h3 data-i="groups">المجموعات</h3>
@@ -400,7 +404,7 @@ dialog::backdrop{background:rgba(0,20,15,.5)}
 {
 const I18N={
 en:{brand:"My budget",tDash:"Dashboard",tPay:"Payments",tPlan:"Income & fixed",tBills:"Variable expenses",billsH:"Variable expenses",billsP:"Bills and costs whose amount changes every month",tSet:"Settings",addPay:"Log a payment",amount:"Amount",date:"Date",noteL:"Note",save:"Save",
-byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split, installments & fixed expenses",planP:"Enter income, installments and fixed expenses once and they count every month",fxH:"Fixed expenses",fxP:"Costs that repeat every week or every month for the same amount, like a household allowance. Taken from their group automatically.",addFx:"+ Add fixed expense",fxTot:"Fixed expenses this month",fxName:"Expense",fxKind:"Fixed expense",vrH:"Variable expenses (bills)",vrP:"Bills that come every month with a different amount. Add the bill once, type its amount each month, and it is taken from its group.",addVr:"+ Add bill",vrTot:"Bills this month",vrType:"Bill",vrNameL:"Name (optional)",vrAmt:"Amount this month",kCC:"Credit card bill",kElec:"Electricity, water & gas bill",kTel:"Telecom bill",kOther:"Other expenses",vrKind:"Variable bill",vrLast:"Last month: {x}",vrAvg:"Average: {x}",vrNone:"No amount yet this month",vrMissing:"You haven't entered this month's amount for: {c}.",vrDel:"Bill deleted",payBy:"Paid with",pmCash:"Cash in hand",pmCredit:"Credit card",pmDebit:"Debit {a}",acBal:"Account balance",acSet:"Update balance",acSetFirst:"Enter your balance",acWd:"Cash withdrawal",acSince:"Balance set {d} · {x} taken out since",acSince0:"Balance set {d}",acNone:"No balance entered yet",acSetQ:"Current balance in {a}",acSetP:"Type what your bank app shows now. Debit payments and withdrawals you log after this come off it.",acWdQ:"Cash withdrawal from {a}",acWdP:"Comes off the balance only. It is not spending: log what you buy with the cash as payments with Cash in hand.",acWdDone:"Withdrawal logged",acSaved:"Balance updated",markPaid:"Mark paid",acTr:"Transfer",acOnPaid:"comes off when you press Mark paid",tTr:"Transfers",trH:"Transfers",trP:"Move money between your ADIB and ADCB accounts. Transfers are not spending.",trNew:"New transfer",trFrom:"From account",trTo:"To account",trDo:"Transfer",trList:"Transfers this month",trRec:"Fixed monthly transfers",trRecP:"Added under Fixed expenses: pick “Comes off account” and “Goes into account”.",trRecNone:"No fixed transfers yet.",trNone:"No transfers this month.",trBal:"Balance: {x}",trDay:"day {d}",trErrAmt:"Enter the amount.",trErrSame:"Pick two different accounts.",trDel:"Transfer deleted",totBank:"Total in {b}",totAll:"Everything you have",totMiss:"{n} account without a balance",totMissAll:"Not counting {n} account(s) without a balance",incTo:"Lands in account",incDay:"Day",incHow:"Press “Salary landed” on the dashboard when it arrives",salBtn:"{n} landed",salQ:"{n} landed in {a}",salP:"Check the amount that came in. It is added to the balance.",salDone:"{n} landed",salGot:"✓ {n} landed {d} · {x}",salExp:"Expected: {n} {x} on {d}",salLate:"{n} was due {d} in {a}. When it lands, press “{n} landed”.",trInfo:"Transfer {a} → {b} · not counted as spending",acTrQ:"Transfer from {a} to…",acTrAmt:"Amount from {a} to {b}",acTrP:"Moves money between your accounts. It is not spending.",acTrDone:"Transfer logged",acIn:"{x} came in",acNextIn:"Still to come in this month: {x}",acTo:"Goes into account",acToNone:"— not into an account",markPaidWk:"Mark paid ({d})",paidWk:"✓ Paid for {d}",paidCount:"{n} of {m} paid",fxSoon:"Fixed expense due soon: {c}.",instSoon:"Installment due soon: {c}.",paidOn:"✓ Paid {d}",paidDone:"{c} marked paid",paidUndone:"{c} marked unpaid",acFrom:"Comes off account",acFromNone:"— not from an account",acDay:"Due day",acOnDue:"on the due date",acOnWk:"{d}",acOn1:"on the 1st (set a due date to change)",acAuto:"incl. {x} installments, fixed & bills",acNext:"Not paid yet this month: {x}",wdNote:"Cash withdrawal",todayL:"Today: {d}",recAt:"logged {t}",tagInst:"Installment",tagFx:"Fixed",tagVr:"Variable",payQ:"How do you pay for this?",cash:"Cash",credit:"Credit card",bankQ:"Which bank is the card from?",payCash:"Paid in cash",payCard:"Credit card · {b}",change:"Change",nextCC:"Moves to next month's {b} credit card bill",ccCard:"Card: {b}",ccPick:"Pick the card",ccCarry:"+ {x} card purchases from {m} · total {y}",cardsH:"Credit cards",addCard:"+ Add card",vrDue:"Due date (day)",vrDueNone:"—",vrDueOn:"Due {d}",vrDueIn:"in {n} days",vrDueToday:"due today",vrDueTmr:"due tomorrow",vrSoon:"Bill due soon: {c}.",freq:"Every",fMonth:"Month",fWeek:"Week",wday:"Day",perWeek:"Amount each week",perMonth:"Amount each month",fxEveryM:"Every month",fxEveryW:"Every {d}",fxCalc:"{a} × {n} = {x} this month",fxTimes:"{a} × {n}",fxDel:"Fixed expense deleted",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments & expenses this month",inclInst:"incl. {x} fixed & bills",newInst:"New installment",
+byCat:"Each group: spent and left",daily:"Daily spending this month",search:"Search notes",allCats:"All groups",savedL:"Saved",savLeft:"{x} to reach the goal",savDone:"Goal reached",planH:"Income, split, installments & fixed expenses",planP:"Enter income, installments and fixed expenses once and they count every month",fxH:"Fixed expenses",fxP:"Costs that repeat every week or every month for the same amount, like a household allowance. Taken from their group automatically.",addFx:"+ Add fixed expense",fxTot:"Fixed expenses this month",fxName:"Expense",fxKind:"Fixed expense",vrH:"Variable expenses (bills)",vrP:"Bills that come every month with a different amount. Add the bill once, type its amount each month, and it is taken from its group.",addVr:"+ Add bill",vrTot:"Bills this month",vrType:"Bill",vrNameL:"Name (optional)",vrAmt:"Amount this month",kCC:"Credit card bill",kElec:"Electricity, water & gas bill",kTel:"Telecom bill",kOther:"Other expenses",vrKind:"Variable bill",vrLast:"Last month: {x}",vrAvg:"Average: {x}",vrNone:"No amount yet this month",vrMissing:"You haven't entered this month's amount for: {c}.",vrDel:"Bill deleted",payBy:"Paid with",pmCash:"Cash in hand",pmCredit:"Credit card",pmDebit:"Debit {a}",acBal:"Account balance",acSet:"Update balance",acSetFirst:"Enter your balance",acWd:"Cash withdrawal",acSince:"Balance set {d} · {x} taken out since",acSince0:"Balance set {d}",acNone:"No balance entered yet",acSetQ:"Current balance in {a}",acSetP:"Type what your bank app shows now. Debit payments and withdrawals you log after this come off it.",acWdQ:"Cash withdrawal from {a}",acWdP:"Comes off the balance only. It is not spending: log what you buy with the cash as payments with Cash in hand.",acWdDone:"Withdrawal logged",acSaved:"Balance updated",markPaid:"Mark paid",acTr:"Transfer",cycL:"Month starts on day",cycP:"E.g. 25: the January cycle runs December 25 – January 24.",cycRange:"{a} – {b}",acOnPaid:"comes off when you press Mark paid",tTr:"Transfers",trH:"Transfers",trP:"Move money between your ADIB and ADCB accounts. Transfers are not spending.",trNew:"New transfer",trFrom:"From account",trTo:"To account",trDo:"Transfer",trList:"Transfers this month",trRec:"Fixed monthly transfers",trRecP:"Added under Fixed expenses: pick “Comes off account” and “Goes into account”.",trRecNone:"No fixed transfers yet.",trNone:"No transfers this month.",trBal:"Balance: {x}",trDay:"day {d}",trErrAmt:"Enter the amount.",trErrSame:"Pick two different accounts.",trDel:"Transfer deleted",totBank:"Total in {b}",totAll:"Everything you have",totMiss:"{n} account without a balance",totMissAll:"Not counting {n} account(s) without a balance",incTo:"Lands in account",incDay:"Day",incHow:"Press “Salary landed” on the dashboard when it arrives",salBtn:"{n} landed",salQ:"{n} landed in {a}",salP:"Check the amount that came in. It is added to the balance.",salDone:"{n} landed",salGot:"✓ {n} landed {d} · {x}",salExp:"Expected: {n} {x} on {d}",salLate:"{n} was due {d} in {a}. When it lands, press “{n} landed”.",trInfo:"Transfer {a} → {b} · not counted as spending",acTrQ:"Transfer from {a} to…",acTrAmt:"Amount from {a} to {b}",acTrP:"Moves money between your accounts. It is not spending.",acTrDone:"Transfer logged",acIn:"{x} came in",acNextIn:"Still to come in this month: {x}",acTo:"Goes into account",acToNone:"— not into an account",markPaidWk:"Mark paid ({d})",paidWk:"✓ Paid for {d}",paidCount:"{n} of {m} paid",fxSoon:"Fixed expense due soon: {c}.",instSoon:"Installment due soon: {c}.",paidOn:"✓ Paid {d}",paidDone:"{c} marked paid",paidUndone:"{c} marked unpaid",acFrom:"Comes off account",acFromNone:"— not from an account",acDay:"Due day",acOnDue:"on the due date",acOnWk:"{d}",acOn1:"on the 1st (set a due date to change)",acAuto:"incl. {x} installments, fixed & bills",acNext:"Not paid yet this month: {x}",wdNote:"Cash withdrawal",todayL:"Today: {d}",recAt:"logged {t}",tagInst:"Installment",tagFx:"Fixed",tagVr:"Variable",payQ:"How do you pay for this?",cash:"Cash",credit:"Credit card",bankQ:"Which bank is the card from?",payCash:"Paid in cash",payCard:"Credit card · {b}",change:"Change",nextCC:"Moves to next month's {b} credit card bill",ccCard:"Card: {b}",ccPick:"Pick the card",ccCarry:"+ {x} card purchases from {m} · total {y}",cardsH:"Credit cards",addCard:"+ Add card",vrDue:"Due date (day)",vrDueNone:"—",vrDueOn:"Due {d}",vrDueIn:"in {n} days",vrDueToday:"due today",vrDueTmr:"due tomorrow",vrSoon:"Bill due soon: {c}.",freq:"Every",fMonth:"Month",fWeek:"Week",wday:"Day",perWeek:"Amount each week",perMonth:"Amount each month",fxEveryM:"Every month",fxEveryW:"Every {d}",fxCalc:"{a} × {n} = {x} this month",fxTimes:"{a} × {n}",fxDel:"Fixed expense deleted",instH:"Fixed monthly installments",instP:"Each installment is taken from its group every month until the last one.",addInst:"+ Add installment",instName:"Installment",instAmt:"Monthly amount",lastInst:"Last installment",instEnds:"Ends {m}",instLeft:"{n} installments left · {x} remaining",instLeft1:"This is the last installment · {x}",instDone:"✓ Finished in {m}",instNotYet:"Starts {m}",instTot:"Installments this month",fixedH:"Fixed installments & expenses this month",inclInst:"incl. {x} fixed & bills",newInst:"New installment",
 income:"Income",addInc:"+ Add income source",totalInc:"Total income",alloc:"Split of income (limits)",suggest:"Suggested split",copyPrev:"Copy last month",
 language:"Language",currency:"Currency",cats:"Categories",addCat:"+ Add category",backup:"Backup",backupP:"When you open the app inside Claude, your data is saved to your account automatically and only you can see it. You can still copy a backup and paste it here to restore.",
 copyBk:"Copy backup",copyCsv:"Copy payments as CSV",restore:"Restore from text",editPay:"Edit payment",category:"Category",del:"Delete",cancel:"Cancel",
@@ -417,7 +421,7 @@ allocated:"Allocated {a}% · savings {s}% · free {f}%",overAlloc:"Over 100% by 
 incName:"Source",salary:"Salary",payTotal:"{n} payments · {x}",dayTotal:"{x}",del2:"Remove",catAr:"Name (Arabic)",catEn:"Name (English)",newCat:"New category",
 cantDel:"This category has payments; move them first",today:"Today"},
 ar:{brand:"ميزانيتي",tDash:"لوحة التحكم",tPay:"المدفوعات",tPlan:"الدخل والأقساط والثابتة",tBills:"المصروفات المتغيرة",billsH:"المصروفات المتغيرة",billsP:"الفواتير والمصاريف اللي مبلغها يتغير كل شهر",tSet:"الإعدادات",addPay:"سجّل دفعة",amount:"المبلغ",date:"التاريخ",noteL:"ملاحظة",save:"حفظ",
-byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط والمصروفات الثابتة",planP:"الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر",fxH:"المصروفات الثابتة",fxP:"مصاريف تتكرر كل أسبوع أو كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها من مجموعتها.",addFx:"+ أضف مصروف ثابت",fxTot:"المصروفات الثابتة هذا الشهر",fxName:"المصروف",fxKind:"مصروف ثابت",vrH:"المصروفات المتغيرة (الفواتير)",vrP:"فواتير تتكرر كل شهر بس مبلغها يتغير. تضيف الفاتورة مرة وحدة، وكل شهر تكتب مبلغها، وتنخصم من مجموعتها.",addVr:"+ أضف فاتورة",vrTot:"الفواتير هذا الشهر",vrType:"الفاتورة",vrNameL:"الاسم (اختياري)",vrAmt:"مبلغ هذا الشهر",kCC:"فاتورة الكريدت كارد",kElec:"فاتورة الكهرباء والماء والغاز",kTel:"فاتورة الاتصالات",kOther:"مصروفات أخرى",vrKind:"فاتورة متغيرة",vrLast:"الشهر الماضي: {x}",vrAvg:"المتوسط: {x}",vrNone:"ما دخلت مبلغ هذا الشهر",vrMissing:"ما دخلت مبلغ هذا الشهر لـ: {c}.",vrDel:"انحذفت الفاتورة",payBy:"طريقة الدفع",pmCash:"كاش من الجيب",pmCredit:"كريدت كارد",pmDebit:"ديبت {a}",acBal:"رصيد الحساب",acSet:"حدّث الرصيد",acSetFirst:"حط رصيدك",acWd:"سحب كاش",acSince:"الرصيد من {d} · انخصم بعده {x}",acSince0:"الرصيد من {d}",acNone:"ما حطيت الرصيد للحين",acSetQ:"رصيدك الحين في {a}",acSetP:"اكتب الرصيد اللي يطلع لك في تطبيق البنك الحين. أي دفعة بالديبت أو سحب كاش تسجله بعدها ينخصم منه.",acWdQ:"سحب كاش من {a}",acWdP:"ينخصم من الرصيد بس، وما ينحسب مصروف. اللي تشتريه بالكاش سجّله كدفعة «كاش من الجيب».",acWdDone:"انسجل السحب",acSaved:"تحدّث الرصيد",markPaid:"انْدفعت",acTr:"تحويل",acOnPaid:"ينخصم لما تضغط «انْدفعت»",tTr:"التحويلات",trH:"التحويلات",trP:"حوّل بين حساباتك في أديب وأبوظبي التجاري. التحويل ما ينحسب مصروف.",trNew:"تحويل جديد",trFrom:"من حساب",trTo:"إلى حساب",trDo:"حوّل",trList:"تحويلات هذا الشهر",trRec:"تحويلات ثابتة كل شهر",trRecP:"تنضاف من «المصروفات الثابتة»: تختار «ينخصم من حساب» و«يتحول إلى حساب».",trRecNone:"ما فيه تحويلات ثابتة للحين.",trNone:"ما فيه تحويلات هذا الشهر.",trBal:"الرصيد: {x}",trDay:"يوم {d}",trErrAmt:"اكتب المبلغ.",trErrSame:"اختر حسابين مختلفين.",trDel:"انحذف التحويل",totBank:"مجموع {b}",totAll:"مجموع كل اللي تملكه",totMiss:"حساب واحد ما له رصيد",totMissAll:"بدون {n} حسابات ما لها رصيد",incTo:"ينزل في حساب",incDay:"يوم",incHow:"لما ينزل اضغط «نزل» في لوحة التحكم",salBtn:"نزل {n}",salQ:"نزل {n} في {a}",salP:"تأكد من المبلغ اللي نزل، وينضاف للرصيد.",salDone:"نزل {n}",salGot:"✓ نزل {n} {d} · {x}",salExp:"متوقع: {n} {x} يوم {d}",salLate:"موعد {n} كان {d} في {a}. لما ينزل اضغط «نزل {n}».",trInfo:"تحويل من {a} إلى {b} · ما ينحسب مصروف",acTrQ:"تحويل من {a} إلى…",acTrAmt:"المبلغ من {a} إلى {b}",acTrP:"ينقل الفلوس بين حساباتك، وما ينحسب مصروف.",acTrDone:"انسجل التحويل",acIn:"نزل فيه {x}",acNextIn:"باقي بينزل فيه هالشهر: {x}",acTo:"يتحول إلى حساب",acToNone:"— مو لحساب",markPaidWk:"انْدفعت ({d})",paidWk:"✓ اندفعت حق {d}",paidCount:"اندفع {n} من {m}",fxSoon:"مصروف ثابت قريب موعده: {c}.",instSoon:"قسط قريب موعده: {c}.",paidOn:"✓ اندفعت {d}",paidDone:"{c}: اندفعت",paidUndone:"{c}: رجعت ما اندفعت",acFrom:"ينخصم من حساب",acFromNone:"— مو من حساب",acDay:"يوم الدفع",acOnDue:"يوم الاستحقاق",acOnWk:"{d}",acOn1:"يوم 1 في الشهر (حدد تاريخ استحقاق لو تبي يوم ثاني)",acAuto:"منها أقساط وثابتة وفواتير {x}",acNext:"باقي ما اندفع هالشهر: {x}",wdNote:"سحب كاش",todayL:"اليوم: {d}",recAt:"انسجلت {t}",tagInst:"قسط",tagFx:"ثابت",tagVr:"متغير",payQ:"كيف بتدفع هذا المصروف؟",cash:"كاش",credit:"كريدت كارد",bankQ:"البطاقة من أي بنك؟",payCash:"الدفع كاش",payCard:"كريدت كارد · {b}",change:"تغيير",nextCC:"ينتقل لفاتورة كريدت كارد {b} الشهر الجاي",ccCard:"البطاقة: {b}",ccPick:"اختر البطاقة",ccCarry:"+ {x} مشتريات {m} بالبطاقة · المجموع {y}",cardsH:"بطاقات الكريدت",addCard:"+ أضف بطاقة",vrDue:"تاريخ الاستحقاق (اليوم)",vrDueNone:"—",vrDueOn:"تستحق {d}",vrDueIn:"بعد {n} أيام",vrDueToday:"تستحق اليوم",vrDueTmr:"تستحق بكرة",vrSoon:"فاتورة قريب موعدها: {c}.",freq:"كل",fMonth:"شهر",fWeek:"أسبوع",wday:"اليوم",perWeek:"المبلغ كل أسبوع",perMonth:"المبلغ كل شهر",fxEveryM:"كل شهر",fxEveryW:"كل {d}",fxCalc:"{a} × {n} = {x} هذا الشهر",fxTimes:"{a} × {n}",fxDel:"انحذف المصروف الثابت",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط والمصروفات الثابتة هذا الشهر",inclInst:"منها ثابت وفواتير {x}",newInst:"قسط جديد",
+byCat:"كل مجموعة: كم صرفت وكم باقي",daily:"صرفك اليومي هذا الشهر",search:"ابحث في الملاحظات",allCats:"كل المجموعات",savedL:"وفّرت",savLeft:"باقي {x} للهدف",savDone:"وصلت الهدف",planH:"الدخل والتوزيع والأقساط والمصروفات الثابتة",planP:"الدخل والأقساط والمصروفات الثابتة تدخلها مرة وحدة وتنحسب كل شهر",fxH:"المصروفات الثابتة",fxP:"مصاريف تتكرر كل أسبوع أو كل شهر بنفس المبلغ، مثل مصروف البيت. تنخصم لحالها من مجموعتها.",addFx:"+ أضف مصروف ثابت",fxTot:"المصروفات الثابتة هذا الشهر",fxName:"المصروف",fxKind:"مصروف ثابت",vrH:"المصروفات المتغيرة (الفواتير)",vrP:"فواتير تتكرر كل شهر بس مبلغها يتغير. تضيف الفاتورة مرة وحدة، وكل شهر تكتب مبلغها، وتنخصم من مجموعتها.",addVr:"+ أضف فاتورة",vrTot:"الفواتير هذا الشهر",vrType:"الفاتورة",vrNameL:"الاسم (اختياري)",vrAmt:"مبلغ هذا الشهر",kCC:"فاتورة الكريدت كارد",kElec:"فاتورة الكهرباء والماء والغاز",kTel:"فاتورة الاتصالات",kOther:"مصروفات أخرى",vrKind:"فاتورة متغيرة",vrLast:"الشهر الماضي: {x}",vrAvg:"المتوسط: {x}",vrNone:"ما دخلت مبلغ هذا الشهر",vrMissing:"ما دخلت مبلغ هذا الشهر لـ: {c}.",vrDel:"انحذفت الفاتورة",payBy:"طريقة الدفع",pmCash:"كاش من الجيب",pmCredit:"كريدت كارد",pmDebit:"ديبت {a}",acBal:"رصيد الحساب",acSet:"حدّث الرصيد",acSetFirst:"حط رصيدك",acWd:"سحب كاش",acSince:"الرصيد من {d} · انخصم بعده {x}",acSince0:"الرصيد من {d}",acNone:"ما حطيت الرصيد للحين",acSetQ:"رصيدك الحين في {a}",acSetP:"اكتب الرصيد اللي يطلع لك في تطبيق البنك الحين. أي دفعة بالديبت أو سحب كاش تسجله بعدها ينخصم منه.",acWdQ:"سحب كاش من {a}",acWdP:"ينخصم من الرصيد بس، وما ينحسب مصروف. اللي تشتريه بالكاش سجّله كدفعة «كاش من الجيب».",acWdDone:"انسجل السحب",acSaved:"تحدّث الرصيد",markPaid:"انْدفعت",acTr:"تحويل",cycL:"بداية الشهر (الدورة تبدأ يوم)",cycP:"مثلاً ٢٥: دورة يناير تبدأ ٢٥ ديسمبر وتخلص ٢٤ يناير.",cycRange:"{a} – {b}",acOnPaid:"ينخصم لما تضغط «انْدفعت»",tTr:"التحويلات",trH:"التحويلات",trP:"حوّل بين حساباتك في أديب وأبوظبي التجاري. التحويل ما ينحسب مصروف.",trNew:"تحويل جديد",trFrom:"من حساب",trTo:"إلى حساب",trDo:"حوّل",trList:"تحويلات هذا الشهر",trRec:"تحويلات ثابتة كل شهر",trRecP:"تنضاف من «المصروفات الثابتة»: تختار «ينخصم من حساب» و«يتحول إلى حساب».",trRecNone:"ما فيه تحويلات ثابتة للحين.",trNone:"ما فيه تحويلات هذا الشهر.",trBal:"الرصيد: {x}",trDay:"يوم {d}",trErrAmt:"اكتب المبلغ.",trErrSame:"اختر حسابين مختلفين.",trDel:"انحذف التحويل",totBank:"مجموع {b}",totAll:"مجموع كل اللي تملكه",totMiss:"حساب واحد ما له رصيد",totMissAll:"بدون {n} حسابات ما لها رصيد",incTo:"ينزل في حساب",incDay:"يوم",incHow:"لما ينزل اضغط «نزل» في لوحة التحكم",salBtn:"نزل {n}",salQ:"نزل {n} في {a}",salP:"تأكد من المبلغ اللي نزل، وينضاف للرصيد.",salDone:"نزل {n}",salGot:"✓ نزل {n} {d} · {x}",salExp:"متوقع: {n} {x} يوم {d}",salLate:"موعد {n} كان {d} في {a}. لما ينزل اضغط «نزل {n}».",trInfo:"تحويل من {a} إلى {b} · ما ينحسب مصروف",acTrQ:"تحويل من {a} إلى…",acTrAmt:"المبلغ من {a} إلى {b}",acTrP:"ينقل الفلوس بين حساباتك، وما ينحسب مصروف.",acTrDone:"انسجل التحويل",acIn:"نزل فيه {x}",acNextIn:"باقي بينزل فيه هالشهر: {x}",acTo:"يتحول إلى حساب",acToNone:"— مو لحساب",markPaidWk:"انْدفعت ({d})",paidWk:"✓ اندفعت حق {d}",paidCount:"اندفع {n} من {m}",fxSoon:"مصروف ثابت قريب موعده: {c}.",instSoon:"قسط قريب موعده: {c}.",paidOn:"✓ اندفعت {d}",paidDone:"{c}: اندفعت",paidUndone:"{c}: رجعت ما اندفعت",acFrom:"ينخصم من حساب",acFromNone:"— مو من حساب",acDay:"يوم الدفع",acOnDue:"يوم الاستحقاق",acOnWk:"{d}",acOn1:"يوم 1 في الشهر (حدد تاريخ استحقاق لو تبي يوم ثاني)",acAuto:"منها أقساط وثابتة وفواتير {x}",acNext:"باقي ما اندفع هالشهر: {x}",wdNote:"سحب كاش",todayL:"اليوم: {d}",recAt:"انسجلت {t}",tagInst:"قسط",tagFx:"ثابت",tagVr:"متغير",payQ:"كيف بتدفع هذا المصروف؟",cash:"كاش",credit:"كريدت كارد",bankQ:"البطاقة من أي بنك؟",payCash:"الدفع كاش",payCard:"كريدت كارد · {b}",change:"تغيير",nextCC:"ينتقل لفاتورة كريدت كارد {b} الشهر الجاي",ccCard:"البطاقة: {b}",ccPick:"اختر البطاقة",ccCarry:"+ {x} مشتريات {m} بالبطاقة · المجموع {y}",cardsH:"بطاقات الكريدت",addCard:"+ أضف بطاقة",vrDue:"تاريخ الاستحقاق (اليوم)",vrDueNone:"—",vrDueOn:"تستحق {d}",vrDueIn:"بعد {n} أيام",vrDueToday:"تستحق اليوم",vrDueTmr:"تستحق بكرة",vrSoon:"فاتورة قريب موعدها: {c}.",freq:"كل",fMonth:"شهر",fWeek:"أسبوع",wday:"اليوم",perWeek:"المبلغ كل أسبوع",perMonth:"المبلغ كل شهر",fxEveryM:"كل شهر",fxEveryW:"كل {d}",fxCalc:"{a} × {n} = {x} هذا الشهر",fxTimes:"{a} × {n}",fxDel:"انحذف المصروف الثابت",instH:"الأقساط الشهرية الثابتة",instP:"كل قسط ينخصم لحاله كل شهر من مجموعته لين آخر قسط.",addInst:"+ أضف قسط",instName:"القسط",instAmt:"المبلغ الشهري",lastInst:"آخر قسط",instEnds:"يخلص {m}",instLeft:"باقي {n} {q} · المتبقي {x}",instLeft1:"هذا آخر قسط · {x}",instDone:"✓ خلص في {m}",instNotYet:"يبدأ {m}",instTot:"أقساط هذا الشهر",fixedH:"الأقساط والمصروفات الثابتة هذا الشهر",inclInst:"منها ثابت وفواتير {x}",newInst:"قسط جديد",
 income:"الدخل",addInc:"+ أضف مصدر دخل",totalInc:"إجمالي الدخل",alloc:"توزيع الدخل (الحدود)",suggest:"التوزيع المقترح",copyPrev:"انسخ من الشهر الماضي",
 language:"اللغة",currency:"العملة",cats:"التصنيفات",addCat:"+ أضف تصنيف",backup:"نسخة احتياطية",backupP:"لما تفتح التطبيق من Claude، بياناتك تنحفظ في حسابك تلقائياً وما يشوفها غيرك. وتقدر بعد تنسخ نسخة احتياطية وتلصقها هنا لاسترجاعها.",
 copyBk:"انسخ النسخة",copyCsv:"انسخ المدفوعات CSV",restore:"استرجع من النص",editPay:"تعديل الدفعة",category:"التصنيف",del:"حذف",cancel:"إلغاء",
@@ -454,15 +458,23 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const parseNum=v=>{const s=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/[,٬\s]/g,"");const n=parseFloat(s);return isFinite(n)?n:0};
 const addM=(m,k)=>{const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-1+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+// budget cycle: with a start day of 25, the January cycle runs 25 December – 24 January. Dates stay real dates.
+const cyc=()=>{try{return Math.min(28,Math.max(1,+(S&&S.cycStart)||1))}catch(e){return 1}};
+const cycOf=s=>{const c=cyc();return c>1&&+s.slice(8,10)>=c?addM(s.slice(0,7),1):s.slice(0,7)};
+const curM=()=>cycOf(todayS());
+// the date of day-of-month d inside cycle m (days on or after the start day fall in the month before)
+const dayIn=(m,d)=>{const c=cyc();d=+d||1;const mm=c>1&&d>=c?addM(m,-1):m;return mm+"-"+pad(Math.min(d,daysIn(mm)))};
+const cycFirst=m=>{const c=cyc();if(c<2)return m+"-01";const p=addM(m,-1);return p+"-"+pad(Math.min(c,daysIn(p)))};
+const cycDays=m=>{const o=[];let d=cycFirst(m);const e=cycFirst(addM(m,1));while(d<e){o.push(d);const[y,mo,dd]=d.split("-").map(Number);d=ymd(new Date(y,mo-1,dd+1))}return o};
 const daysIn=m=>{const[y,mo]=m.split("-").map(Number);return new Date(y,mo,0).getDate()};
 const defGroups=()=>DEF_GROUPS.map(([id,ar,en])=>({id,ar,en}));
 
 function seed(sample){
   const st={v:4,lang:"ar",currency:"AED",groups:defGroups(),months:{},tx:[],inst:[],fixed:[],sample:!!sample};
-  const m=mOf(todayS());
+  const m=curM();
   st.months[m]={incomes:[{id:uid(),name:"",amount:sample?18000:0}],sav:DEF_SAV,alloc:defAlloc()};
   if(sample){
-    const d=new Date().getDate();const mk=x=>m+"-"+pad(Math.min(x,d));
+    const ds=cycDays(m).filter(x=>x<=todayS());const mk=x=>ds[Math.min(x,ds.length)-1];
     st.inst=[{id:uid(),name:"قسط السيارة",amount:1500,g:"cards",start:m,end:addM(m,17)},{id:uid(),name:"قسط الجوال",amount:250,g:"cards",start:addM(m,-10),end:addM(m,2)}];
     st.fixed=[{id:uid(),name:"مصروف البيت",amount:1500,g:"needs",start:m}];
     st.vars=[{id:uid(),kind:"elec",name:"",g:"needs",start:m,due:25,amounts:{[m]:380}},{id:uid(),kind:"tel",name:"",g:"needs",start:m,due:Math.min(31,new Date().getDate()+2),amounts:{[m]:230}},{id:uid(),kind:"cc",name:"",card:"adib",g:"cards",start:m,due:28,amounts:{}}];
@@ -517,7 +529,7 @@ S=migrate(S);
 const nativeMsg=(name,body)=>{try{const h=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers[name];if(h){h.postMessage(body);return true}}catch(e){}return false};
 const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}nativeMsg("store",j);if(typeof cloudQueue==="function")cloudQueue()};
 save();
-let view=mOf(todayS());
+let view=curM();
 
 const t=(k,o)=>{let s=(I18N[S.lang]||I18N.en)[k]??k;if(o)for(const x in o)s=s.split("{"+x+"}").join(o[x]);return s};
 const cname=c=>c?(S.lang==="ar"?(c.ar||c.en):(c.en||c.ar)):"—";
@@ -531,12 +543,12 @@ function plan(m){
   if(S.months[m])return S.months[m];
   const keys=Object.keys(S.months).sort();const prev=keys.filter(k=>k<m).pop()||keys[keys.length-1];
   const p=prev?JSON.parse(JSON.stringify(S.months[prev])):{incomes:[{id:uid(),name:"",amount:0}],sav:DEF_SAV,alloc:defAlloc()};
-  if(m>mOf(todayS())&&!prev)return p;
+  if(m>curM()&&!prev)return p;
   S.months[m]=p;save();return p;
 }
 const pctOf=(p,id)=>+(id===SAV?p.sav:p.alloc[id])||0;
 const incomeOf=p=>p.incomes.reduce((a,b)=>a+(+b.amount||0),0);
-const txOf=m=>S.tx.filter(x=>mOf(x.date)===m);
+const txOf=m=>S.tx.filter(x=>cycOf(x.date)===m);
 const mDiff=(a,b)=>{const[y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number);return(y2-y1)*12+(m2-m1)};
 const instOf=m=>S.inst.filter(i=>i.end&&(+i.amount>0)&&(!i.start||i.start<=m)&&m<=i.end);
 const fxOf=m=>S.fixed.filter(f=>(+f.amount>0)&&(!f.start||f.start<=m));
@@ -548,8 +560,8 @@ const vrLabel=v=>v.name||t((VKINDS.find(k=>k[0]===v.kind)||VKINDS[0])[1]);
 // due day of a bill in month m, clamped to the month's length (31 → 28/30 in short months)
 const dueM=(v,m)=>v.pay==="card"?addM(m,1):m; // paid by card → settled with next month's card bill
 const dueDay=(v,m)=>v.due?Math.min(+v.due,daysIn(m)):0;
-const dueDate=(v,m)=>m+"-"+pad(dueDay(v,m));
-const dueStr=(v,m)=>{const[y,mo]=m.split("-").map(Number);return new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{day:"numeric",month:"long"}).format(new Date(y,mo-1,dueDay(v,m)))};
+const dueDate=(v,m)=>dayIn(m,v.due);
+const dueStr=(v,m)=>dShort(dueDate(v,m));
 const daysTo=s=>{const[y,mo,d]=s.split("-").map(Number),n=new Date();return Math.round((new Date(y,mo-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const dueRel=(v,m)=>{if(!v.due)return"";const k=daysTo(dueDate(v,m));return k===0?t("vrDueToday"):k===1?t("vrDueTmr"):k===2&&S.lang==="ar"?"بعد يومين":k>1&&k<=10?t("vrDueIn",{n:k}):""};
 // when you pressed paid: that is when the money left the account
@@ -558,12 +570,14 @@ const stampPaid=(o,k)=>{o.paidTs=o.paidTs||{};if((o.paid||{})[k]){if(!o.paidTs[k
 const paidOn=(v,m)=>(v.paid||{})[m]||"";
 const dShort=s=>{const[y,mo,d]=s.split("-").map(Number);return new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{day:"numeric",month:"long"}).format(new Date(y,mo-1,d))};
 // dates in month m that a weekly fixed expense falls on
-const fxOcc=(f,m)=>{const[y,mo]=m.split("-").map(Number),o=[];for(let d=1;d<=daysIn(m);d++)if(new Date(y,mo-1,d).getDay()===(+f.wd||0))o.push(m+"-"+pad(d));return o};
+const wdOf=s=>{const[y,mo,d]=s.split("-").map(Number);return new Date(y,mo-1,d).getDay()};
+const fxOcc=(f,m)=>cycDays(m).filter(d=>wdOf(d)===(+f.wd||0));
 const addD=(s,k)=>{const[y,mo,d]=s.split("-").map(Number);return ymd(new Date(y,mo-1,d+k))};
 // weekly: the occurrence the paid button acts on (this week's or the next one, not yet paid)
-const fxNext=f=>{const n=todayS();return fxOcc(f,mOf(n)).find(d=>d>=addD(n,-2)&&!(f.paid||{})[d])||""};
+const fxNext=f=>{const n=todayS();return fxOcc(f,cycOf(n)).find(d=>d>=addD(n,-2)&&!(f.paid||{})[d])||""};
 const fxLastPaid=(f,m)=>fxOcc(f,m).filter(d=>(f.paid||{})[d]).pop()||"";
-const vrActive=m=>S.vars.filter(v=>!v.start||v.start<=m);
+const vrIn=(v,m)=>(!v.start||v.start<=m)&&(v.kind!=="other"||v.start===m||+(v.amounts||{})[m]>0||!!(v.paid||{})[m]);
+const vrActive=m=>S.vars.filter(v=>vrIn(v,m));
 const vrOf=m=>vrActive(m).filter(v=>costOf(v,m)>0);
 const cardBy=id=>S.cards.find(c=>c.id===id);
 const acctBy=id=>S.accounts.find(a=>a.id===id);
@@ -573,7 +587,7 @@ const payName=p=>{const o=payOpts().find(x=>x[0]===p);return o?o[1]:""};
 const outSince=a=>S.tx.filter(x=>x.pay==="acct:"+a.id&&x.ts>(a.baseTs||0)).reduce((s,x)=>s+x.amount,0)+S.moves.filter(m=>m.acct===a.id&&m.ts>(a.baseTs||0)).reduce((s,m)=>s+m.amount,0);
 const inSince=a=>S.moves.filter(m=>m.to===a.id&&m.ts>(a.baseTs||0)).reduce((s,m)=>s+m.amount,0);
 // installments and bills set to come off an account: one deduction per month on its day
-const autoDay=(i,m)=>Math.min(+(i.amounts?i.due:i.day)||1,daysIn(m));
+const autoDay=(i,m)=>+dayIn(m,i.amounts?i.due:i.day).slice(8);
 // money leaves the account when you press paid. Items with no account picked use ADIB current.
 const acctOf=i=>i.acct==="none"?"":(i.acct||(acctBy("adib")?"adib":""));
 function autoItems(a,m){ // every installment, fixed expense and bill of month m that touches account a
@@ -585,20 +599,20 @@ function autoItems(a,m){ // every installment, fixed expense and bill of month m
   return out}
 // salary landed: recorded only when you press the button
 const salGot=(i,m)=>S.moves.find(x=>x.kind==="sal"&&x.inc===i.id&&x.m===m);
-const salDate=(i,m)=>m+"-"+pad(Math.min(+i.day||1,daysIn(m)));
+const salDate=(i,m)=>dayIn(m,i.day);
 const incName=i=>(i.name||"").trim()||t("salary");
 const sumP=l=>l.reduce((s,o)=>s+Math.max(0,o.x),0),sumN=l=>l.reduce((s,o)=>s+Math.max(0,-o.x),0);
 const autoL=a=>{if(a.baseTs==null)return[];const b=ymd(new Date(a.baseTs)),out=[];
-  for(let m=b.slice(0,7),e=addM(mOf(todayS()),12);m<=e;m=addM(m,1))autoItems(a,m).forEach(o=>{if(o.paid&&(o.ts?o.ts>a.baseTs:o.d>b))out.push(o)});return out};
+  for(let m=b.slice(0,7),e=addM(curM(),12);m<=e;m=addM(m,1))autoItems(a,m).forEach(o=>{if(o.paid&&(o.ts?o.ts>a.baseTs:o.d>b))out.push(o)});return out};
 const autoOut=a=>sumP(autoL(a)),autoIn=a=>sumN(autoL(a));
-const nextL=a=>a.baseTs==null?[]:autoItems(a,mOf(todayS())).filter(o=>!o.paid);
+const nextL=a=>a.baseTs==null?[]:autoItems(a,curM()).filter(o=>!o.paid);
 const autoNext=a=>sumP(nextL(a)),autoNextIn=a=>sumN(nextL(a));
 const balOf=a=>(+a.base||0)-outSince(a)-autoOut(a)+inSince(a)+autoIn(a);
 // purchases put on card c in month m-1 land on that card's bill in month m
 const carried=(v,m)=>v.kind==="cc"&&v.card?S.vars.filter(u=>u.pay==="card"&&u.card===v.card).reduce((a,u)=>a+(+(u.amounts||{})[addM(m,-1)]||0),0):0;
 const fixedOf=m=>instOf(m).concat(fxSp(m),vrOf(m));
 // how many times weekday wd (0=Sunday) falls in month m
-const wdCount=(m,wd)=>{const[y,mo]=m.split("-").map(Number),n=daysIn(m);let c=0;for(let d=1;d<=n;d++)if(new Date(y,mo-1,d).getDay()===wd)c++;return c};
+const wdCount=(m,wd)=>cycDays(m).filter(d=>wdOf(d)===wd).length;
 const isW=f=>f.freq==="w";
 const costOf=(i,m)=>i.amounts?(i.pay==="card"?0:(+i.amounts[m]||0)+carried(i,m)):isW(i)?(+i.amount||0)*wdCount(m,+i.wd||0):(+i.amount||0);
 const wdName=d=>new Intl.DateTimeFormat(S.lang==="ar"?"ar":"en",{weekday:"long"}).format(new Date(2024,0,7+d));
@@ -627,12 +641,12 @@ const dayName=s=>{const[y,mo,d]=s.split("-").map(Number);return new Intl.DateTim
 /* ---------- dashboard ---------- */
 let qG=null;
 function renderDash(){
-  const s=stats(view),now=todayS(),cm=mOf(now);
+  const s=stats(view),now=todayS(),cm=curM();
   const left=s.inc-s.savGoal-s.spent;
   const H=document.getElementById("headline"),sub=document.getElementById("subline");
   if(!s.inc){H.textContent=t("headNoInc");sub.textContent=t("subNoInc")}
   else if(left>=0){H.textContent=t("headLeft",{x:moneyR(left)});
-    const dleft=view===cm?daysIn(view)-new Date().getDate()+1:view>cm?daysIn(view):0;
+    const dleft=view===cm?cycDays(view).filter(d=>d>=now).length:view>cm?cycDays(view).length:0;
     sub.textContent=dleft?t("subLeft",{d:moneyR(left/dleft),p:t("perDay"),s:moneyR(s.savGoal)}):t("subPast",{s:moneyR(s.saved),g:moneyR(s.savGoal)});}
   else{H.textContent=t("headOver",{x:moneyR(-left)});sub.textContent=t("subLeft",{d:moneyR(0),p:t("perDay"),s:moneyR(s.savGoal)})}
   document.getElementById("figs").innerHTML=[["inc",s.inc],["spent",s.spent],["savedL",s.saved],["left",left]]
@@ -645,7 +659,7 @@ function renderDash(){
   // quick add: pick one of the four groups
   if(!qG||!grpBy(qG))qG=S.groups[0].id;
   document.getElementById("qChips").innerHTML=S.groups.map(g=>`<button type="button" data-c="${esc(g.id)}" class="${g.id===qG?"on":""}" aria-pressed="${g.id===qG}">${esc(cname(g))}</button>`).join("");
-  const qd=document.getElementById("qDate");if(!qd.value||mOf(qd.value)!==view)qd.value=view===cm?now:view+"-01";
+  const qd=document.getElementById("qDate");if(!qd.value||cycOf(qd.value)!==view)qd.value=view===cm?now:cycFirst(view);
 
   // bank account windows
   const fmtD=ts=>new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}).format(new Date(ts));
@@ -683,10 +697,10 @@ function renderDash(){
       <div class="bar" role="img" aria-label="${esc(cname(g))} ${Math.round(r*100)}%"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div>${foot}${s.byI[g.id]?`<div class="f" style="margin-top:4px"><span class="num">${esc(t("inclInst",{x:money(s.byI[g.id])}))}</span></div>`:""}</div>`}).join("");
   const miss=view<=cm?vrActive(view).filter(v=>!(+(v.amounts||{})[view]>0)&&!carried(v,view)):[];
   const soon=view===cm?vrActive(view).filter(v=>{if(!v.due||v.pay==="card"||paidOn(v,view))return false;const k=daysTo(dueDate(v,view));return k>=0&&k<=2}):[];
-  const iSoon=view===cm?instOf(view).filter(i=>{if(!i.day||paidOn(i,view))return false;const k=daysTo(view+"-"+pad(Math.min(+i.day,daysIn(view))));return k>=0&&k<=2}):[];
+  const iSoon=view===cm?instOf(view).filter(i=>{if(!i.day||paidOn(i,view))return false;const k=daysTo(dayIn(view,i.day));return k>=0&&k<=2}):[];
   const fSoon=view===cm?fxOf(view).map(f=>{let d="";
       if(isW(f)){d=fxOcc(f,view).find(x=>{const k=daysTo(x);return k>=0&&k<=2&&!(f.paid||{})[x]})||""}
-      else if(f.day&&!paidOn(f,view)){const x=view+"-"+pad(Math.min(+f.day,daysIn(view))),k=daysTo(x);if(k>=0&&k<=2)d=x}
+      else if(f.day&&!paidOn(f,view)){const x=dayIn(view,f.day),k=daysTo(x);if(k>=0&&k<=2)d=x}
       return d?[f,d]:null}).filter(Boolean):[];
   if(view===cm)plan(cm).incomes.filter(i=>i.acct&&acctBy(i.acct)&&!salGot(i,cm)&&daysTo(salDate(i,cm))<=0).forEach(i=>al.push(["w",t("salLate",{n:incName(i),d:dShort(salDate(i,cm)),a:cname(acctBy(i.acct))})]));
   if(false&&fSoon.length)al.push(["w",t("fxSoon",{c:fSoon.map(([f,d])=>{const k=daysTo(d);return(f.name||t("fxName"))+" — "+dShort(d)+" ("+(k===0?t("vrDueToday"):k===1?t("vrDueTmr"):k===2&&S.lang==="ar"?"بعد يومين":t("vrDueIn",{n:k}))+")"}).join(S.lang==="ar"?"، ":", ")})]);
@@ -697,11 +711,11 @@ function renderDash(){
   document.getElementById("catNote").textContent=t("catNote");
 
   // daily chart (spending only, not savings transfers)
-  const n=daysIn(view),per=Array(n).fill(0);s.tx.forEach(x=>{if(x.g!==SAV)per[+x.date.slice(8)-1]+=x.amount});
-  const mx=Math.max(...per,1),elapsed=view<cm?n:view===cm?new Date().getDate():0;
-  document.getElementById("chart").innerHTML=per.map((v,i)=>`<div data-d="${i+1}" data-v="${v}" class="${view===cm&&i+1===new Date().getDate()?"today":""}"><i style="height:${v/mx*100}%"></i></div>`).join("");
+  const cd=cycDays(view),n=cd.length,per=Array(n).fill(0);s.tx.forEach(x=>{const j=cd.indexOf(x.date);if(x.g!==SAV&&j>=0)per[j]+=x.amount});
+  const mx=Math.max(...per,1),elapsed=view<cm?n:view===cm?cd.filter(d=>d<=now).length:0;
+  document.getElementById("chart").innerHTML=per.map((v,i)=>`<div data-d="${cd[i]}" data-v="${v}" class="${cd[i]===now?"today":""}"><i style="height:${v/mx*100}%"></i></div>`).join("");
   document.getElementById("chart").setAttribute("aria-label",t("daily"));
-  document.getElementById("axis").innerHTML=[1,Math.ceil(n/2),n].map(d=>`<span>${d}</span>`).join("");
+  document.getElementById("axis").innerHTML=[0,Math.floor(n/2),n-1].map(i=>`<span>${+cd[i].slice(8)}</span>`).join("");
   document.getElementById("dailyNote").textContent=elapsed?t("dailyNote",{a:moneyR(s.spent/elapsed)}):"";
 }
 
@@ -712,7 +726,7 @@ function renderTr(){
   let f=F.value||S.trLast?.from||"adib",to=T.value||S.trLast?.to||"adibS";if(!acctBy(f))f=S.accounts[0].id;if(!acctBy(to)||to===f)to=(S.accounts.find(a=>a.id!==f)||{}).id;
   F.innerHTML=opts(f);T.innerHTML=opts(to);trBal();
   const d=document.getElementById("trDate");if(!d.value)d.value=todayS();
-  const list=S.moves.filter(m=>m.to&&mOf(m.date)===view).sort((a,b)=>b.ts-a.ts);
+  const list=S.moves.filter(m=>m.to&&cycOf(m.date)===view).sort((a,b)=>b.ts-a.ts);
   document.getElementById("trs").innerHTML=list.length?list.map(m=>`<div class="tx" data-id="${esc(m.id)}"><span class="m">${esc(nm(acctBy(m.acct)||{ar:"?",en:"?"}))} ${S.lang==="ar"?"←":"→"} ${esc(nm(acctBy(m.to)||{ar:"?",en:"?"}))}<small>${esc(dShort(m.date))}${m.note?" · "+esc(m.note):""}</small></span><b class="num">${esc(money(m.amount))}</b><button type="button" class="lb" data-k="del" aria-label="${esc(t("del2"))}">✕</button></div>`).join(""):`<p class="note">${esc(t("trNone"))}</p>`;
   const rec=S.fixed.filter(isTr);
   document.getElementById("trRecs").innerHTML=rec.length?rec.map(f=>`<a class="tx" href="#plan"><span class="m">${esc(f.name||t("fxName"))}<small>${esc(t("trInfo",{a:nm(acctBy(acctOf(f))),b:nm(acctBy(f.to))}))} · ${esc(isW(f)?everyW(f):t("fxEveryM")+(f.day?" · "+t("trDay",{d:f.day}):""))}</small></span><b class="num">${esc(money(+f.amount||0))}</b></a>`).join(""):`<p class="note">${esc(t("trRecNone"))}</p>`;
@@ -720,12 +734,12 @@ function renderTr(){
 function trBal(){const bl=id=>{const a=acctBy(id);return a&&a.baseTs!=null?t("trBal",{x:money(balOf(a))}):t("acNone")};
   document.getElementById("trFromBal").textContent=bl(document.getElementById("trFrom").value);document.getElementById("trToBal").textContent=bl(document.getElementById("trTo").value)}
 // the paid button on a row of the payments tab
-function payPaidKey(i){if(i.pay==="card")return"";if(isW(i)){if(view!==mOf(todayS()))return"";return fxLastPaid(i,view)&&!fxNext(i)?fxLastPaid(i,view):fxNext(i)}return view}
+function payPaidKey(i){if(i.pay==="card")return"";if(isW(i)){if(view!==curM())return"";return fxLastPaid(i,view)&&!fxNext(i)?fxLastPaid(i,view):fxNext(i)}return view}
 function payPaidBtn(i){const k=payPaidKey(i);if(!k)return"";const pd=(i.paid||{})[k];
   return pd?`<button type="button" class="lb paid" data-paid="${esc(i.id)}" data-key="${esc(k)}">${esc(t("paidOn",{d:dShort(pd)}))} · ${esc(t("undo"))}</button>`
     :`<button type="button" class="lb" data-paid="${esc(i.id)}" data-key="${esc(k)}">${esc(k.length>7?t("markPaidWk",{d:dShort(k)}):t("markPaid"))}</button>`}
 function togglePaid(o,key){o.paid=o.paid||{};const was=o.paid[key],n=todayS();
-  if(was)delete o.paid[key];else o.paid[key]=key.length===7?(key===mOf(n)?n:key+"-"+pad(Math.min(+(o.amounts?o.due:o.day)||1,daysIn(key)))):(key<n?key:n);
+  if(was)delete o.paid[key];else o.paid[key]=key.length===7?(key===cycOf(n)?n:dayIn(key,o.amounts?o.due:o.day)):(key<n?key:n);
   stampPaid(o,key);touch();save();render();
   toast(t(was?"paidUndone":"paidDone",{c:o.amounts?vrLabel(o):(o.name||t(o.end?"instName":"fxName"))}),()=>{if(was)o.paid[key]=was;else delete o.paid[key];stampPaid(o,key);save();render()})}
 function renderPay(){
@@ -788,7 +802,7 @@ function fxPaidBtn(f){
   if(!isW(f)){const pd=paidOn(f,view);return btn(!!pd,view,pd?t("paidOn",{d:dShort(pd)}):t("markPaid"))}
   const occ=fxOcc(f,view),np=occ.filter(d=>(f.paid||{})[d]).length,lp=fxLastPaid(f,view);let h="";
   if(lp)h+=btn(true,lp,t("paidWk",{d:dShort(lp)}));
-  if(view===mOf(todayS())){const nx=fxNext(f);if(nx)h+=btn(false,nx,t("markPaidWk",{d:dShort(nx)}))}
+  if(view===curM()){const nx=fxNext(f);if(nx)h+=btn(false,nx,t("markPaidWk",{d:dShort(nx)}))}
   return h+(np?esc(t("paidCount",{n:np,m:occ.length}))+" · ":"")}
 function fxInfo0(f){
   const c=costOf(f,view);if(isTr(f))return `<b>${esc(t("trInfo",{a:cname(acctBy(acctOf(f))),b:cname(acctBy(f.to))}))}</b> · `+esc(isW(f)?everyW(f)+" · "+t("fxTimes",{a:money(+f.amount||0),n:wdCount(view,+f.wd||0)}):t("fxEveryM")+" · "+money(c));
@@ -826,7 +840,7 @@ function vrInfo(v){
 }
 function renderVr(){
   const go=S.groups.filter(g=>g.id!==SAV);
-  document.getElementById("vrs").innerHTML=S.vars.map(v=>{const cur=(v.amounts||{})[view];return `<div class="ins" data-id="${esc(v.id)}"><div class="r vr">
+  document.getElementById("vrs").innerHTML=S.vars.filter(v=>vrIn(v,view)).map(v=>{const cur=(v.amounts||{})[view];return `<div class="ins" data-id="${esc(v.id)}"><div class="r vr">
     <label><span>${esc(t("vrType"))}</span><select data-k="kind">${VKINDS.map(k=>`<option value="${k[0]}" ${k[0]===v.kind?"selected":""}>${esc(t(k[1]))}</option>`).join("")}</select></label>
     <label><span>${esc(t("vrNameL"))}</span><input data-k="name" value="${esc(v.name||"")}" placeholder="${esc(t((VKINDS.find(k=>k[0]===v.kind)||VKINDS[0])[1]))}"></label>
     <label><span>${esc(t("vrAmt"))}</span><input data-k="amt" class="num" inputmode="decimal" value="${cur||""}" placeholder="0"></label>
@@ -854,6 +868,7 @@ function planTotals(){
 /* ---------- settings ---------- */
 function renderSet(){
   document.querySelectorAll("#segLang button").forEach(b=>{b.classList.toggle("on",b.dataset.l===S.lang);b.setAttribute("aria-pressed",b.dataset.l===S.lang)});
+  document.getElementById("cycSel").innerHTML=Array.from({length:28},(_,i)=>`<option value="${i+1}" ${i+1===cyc()?"selected":""}>${i+1}</option>`).join("");
   document.getElementById("cur").innerHTML=Object.keys(CUR).map(k=>`<option value="${k}">${k} · ${CUR[k][0]}</option>`).join("");
   document.getElementById("cur").value=S.currency;
   document.getElementById("grows").innerHTML=S.groups.map(g=>`<div class="crow" data-g="${esc(g.id)}" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><input data-k="ar" dir="rtl" value="${esc(g.ar)}" aria-label="${esc(t("catAr"))}"><input data-k="en" dir="ltr" value="${esc(g.en)}" aria-label="${esc(t("catEn"))}"></div>`).join("");
@@ -867,7 +882,7 @@ function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"das
   VIEWS.forEach(x=>document.getElementById("v-"+x).hidden=x!==v);
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));}
 function renderToday(){document.getElementById("today").textContent=t("todayL",{d:new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date())})}
-function render(){applyLang();renderToday();document.getElementById("mlabel").textContent=monthName(view);
+function render(){applyLang();renderToday();document.getElementById("mlabel").textContent=monthName(view);{const r=document.getElementById("mrange"),cd=cycDays(view);r.hidden=cyc()<2;r.textContent=cyc()<2?"":t("cycRange",{a:dShort(cd[0]),b:dShort(cd[cd.length-1])})}
   document.getElementById("sample").hidden=!S.sample;renderDash();renderPay();renderPlan();renderTr();renderSet();}
 let toastT,undoFn;
 function toast(msg,undo){const T=document.getElementById("toast"),B=document.getElementById("toastBtn");
@@ -879,7 +894,7 @@ document.getElementById("toastBtn").onclick=()=>{undoFn&&undoFn();document.getEl
 document.getElementById("lang").onclick=()=>{S.lang=S.lang==="ar"?"en":"ar";save();render()};
 document.getElementById("prev").onclick=()=>{view=addM(view,-1);render()};
 document.getElementById("next").onclick=()=>{view=addM(view,1);render()};
-document.getElementById("clearSample").onclick=()=>{const l=S.lang,c=S.currency;S=migrate(seed(false));S.lang=l;S.currency=c;S.curPicked=true;view=mOf(todayS());save();render();location.hash="#plan"};
+document.getElementById("clearSample").onclick=()=>{const l=S.lang,c=S.currency;S=migrate(seed(false));S.lang=l;S.currency=c;S.curPicked=true;view=curM();save();render();location.hash="#plan"};
 window.addEventListener("hashchange",route);
 
 document.getElementById("qChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;qG=b.dataset.c;
@@ -888,7 +903,7 @@ document.getElementById("quick").onsubmit=e=>{e.preventDefault();
   const a=parseNum(document.getElementById("qAmt").value),d=document.getElementById("qDate").value;
   if(!(a>0)||!d||!qG){document.getElementById("qAmt").focus();return}
   touch();const x={id:uid(),date:d,g:qG,amount:a,note:document.getElementById("qNote").value.trim(),ts:Date.now(),pay:S.lastPay||"cash"};
-  S.tx.push(x);if(mOf(d)!==view)view=mOf(d);plan(view);save();
+  S.tx.push(x);if(cycOf(d)!==view)view=cycOf(d);plan(view);save();
   document.getElementById("qAmt").value="";document.getElementById("qNote").value="";render();toast(t("saved")+" · "+money(a)+" · "+cname(grpBy(qG)),()=>{S.tx=S.tx.filter(y=>y.id!==x.id);save();render()})};
 
 // payment method chips
@@ -904,7 +919,7 @@ numD.addEventListener("close",()=>{if(numRes){const r=numRes;numRes=null;r(null)
 document.getElementById("accts").onclick=async e=>{const b=e.target.closest("button[data-act]");if(!b)return;const a=acctBy(b.closest(".acct").dataset.a);if(!a)return;
   if(b.dataset.act==="set"){const v=await askNum(t("acSetQ",{a:cname(a)}),t("acSetP"),a.baseTs!=null?Math.round(balOf(a)*100)/100:"");if(v==null)return;
     const prev={base:a.base,baseTs:a.baseTs};a.base=v;a.baseTs=Date.now();touch();save();render();toast(t("acSaved"),()=>{a.base=prev.base;if(prev.baseTs==null)delete a.baseTs;else a.baseTs=prev.baseTs;save();render()})}
-  else if(b.dataset.act==="sal"){const cm=mOf(todayS()),i=plan(cm).incomes.find(x=>x.id===b.dataset.i);if(!i||salGot(i,cm))return;
+  else if(b.dataset.act==="sal"){const cm=curM(),i=plan(cm).incomes.find(x=>x.id===b.dataset.i);if(!i||salGot(i,cm))return;
     const v=await askNum(t("salQ",{n:incName(i),a:cname(a)}),t("salP"),+i.amount||"");if(!(v>0))return;
     const m={id:uid(),kind:"sal",inc:i.id,m:cm,to:a.id,amount:v,ts:Date.now(),date:todayS()};S.moves.push(m);touch();save();render();
     toast(t("salDone",{n:incName(i)})+" · "+money(v),()=>{S.moves=S.moves.filter(x=>x.id!==m.id);save();render()})}
@@ -930,7 +945,7 @@ document.getElementById("trs").addEventListener("click",e=>{if(!e.target.closest
 // chart tooltip
 const tip=document.getElementById("tip");
 document.getElementById("chart").addEventListener("pointermove",e=>{const d=e.target.closest("[data-d]");if(!d){tip.hidden=true;return}
-  tip.textContent=dayName(view+"-"+pad(d.dataset.d))+" · "+money(+d.dataset.v);tip.hidden=false;
+  tip.textContent=dayName(d.dataset.d)+" · "+money(+d.dataset.v);tip.hidden=false;
   tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,e.clientX-tip.offsetWidth/2))+"px";tip.style.top=(e.clientY-40)+"px"});
 document.getElementById("chart").addEventListener("pointerleave",()=>tip.hidden=true);
 
@@ -972,7 +987,7 @@ function instEdit(e,final){const r=e.target.closest(".ins"),k=e.target.dataset.k
 insEl.addEventListener("input",e=>instEdit(e,false));insEl.addEventListener("change",e=>instEdit(e,true));
 insEl.addEventListener("click",e=>{const pk=e.target.closest("[data-k]");if(pk&&pk.dataset.k==="paid"){const i=S.inst.find(x=>x.id===e.target.closest(".ins").dataset.id);if(!i)return;i.paid=i.paid||{};const was=i.paid[view];
     const rr=()=>{stampPaid(i,view);save();renderInst();renderDash();renderPay()};
-    if(was)delete i.paid[view];else i.paid[view]=view===mOf(todayS())?todayS():view+"-"+pad(Math.min(+i.day||1,daysIn(view)));
+    if(was)delete i.paid[view];else i.paid[view]=view===curM()?todayS():dayIn(view,i.day);
     touch();rr();toast(t(was?"paidUndone":"paidDone",{c:i.name||t("instName")}),()=>{if(was)i.paid[view]=was;else delete i.paid[view];rr()});return}
   if(e.target.dataset.k!=="rm")return;const r=e.target.closest(".ins");const idx=S.inst.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
   const[x]=S.inst.splice(idx,1);touch();save();render();toast(t("instDel"),()=>{S.inst.splice(idx,0,x);save();render()})});
@@ -1014,7 +1029,7 @@ async function choosePay(v){
 async function chooseBank(v){const c=await ask(t("bankQ"),vrLabel(v),S.cards.map(c=>[c.id,cname(c)]));if(!c)return;v.card=c;touch();save();renderVr();renderDash();renderPay()}
 vrEl.addEventListener("click",e=>{const k=e.target.closest("[data-k]")?.dataset.k;
   if(k==="paid"){const v=S.vars.find(x=>x.id===e.target.closest(".ins").dataset.id);if(!v)return;v.paid=v.paid||{};const was=v.paid[view];
-    if(was)delete v.paid[view];else v.paid[view]=view===mOf(todayS())?todayS():view+"-"+pad(Math.min(+v.due||1,daysIn(view)));
+    if(was)delete v.paid[view];else v.paid[view]=view===curM()?todayS():dayIn(view,v.due);
     stampPaid(v,view);touch();save();renderVr();renderDash();renderPay();toast(t(was?"paidUndone":"paidDone",{c:vrLabel(v)}),()=>{if(was)v.paid[view]=was;else delete v.paid[view];stampPaid(v,view);save();renderVr();renderDash();renderPay()});return}if(k==="pay"||k==="bank"){const v=S.vars.find(x=>x.id===e.target.closest(".ins").dataset.id);if(v)(k==="pay"?choosePay:chooseBank)(v);return}
   if(k!=="rm")return;const r=e.target.closest(".ins");const idx=S.vars.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
   const[x]=S.vars.splice(idx,1);touch();save();render();toast(t("vrDel"),()=>{S.vars.splice(idx,0,x);save();render()})});
@@ -1030,7 +1045,7 @@ function fxEdit(e){const r=e.target.closest(".ins"),k=e.target.dataset.k;if(!r||
 fxEl.addEventListener("input",fxEdit);fxEl.addEventListener("change",fxEdit);
 fxEl.addEventListener("click",e=>{const pk=e.target.closest("[data-k]");if(pk&&pk.dataset.k==="paid"){const f=S.fixed.find(x=>x.id===e.target.closest(".ins").dataset.id);if(!f)return;f.paid=f.paid||{};
     const key=pk.dataset.d,was=f.paid[key],rr=()=>{stampPaid(f,key);save();renderFx();renderDash();renderPay()};
-    if(was)delete f.paid[key];else{const n=todayS();f.paid[key]=key.length===7?(key===mOf(n)?n:key+"-"+pad(Math.min(+f.day||1,daysIn(key)))):(key<n?key:n)}
+    if(was)delete f.paid[key];else{const n=todayS();f.paid[key]=key.length===7?(key===cycOf(n)?n:dayIn(key,f.day)):(key<n?key:n)}
     touch();rr();toast(t(was?"paidUndone":"paidDone",{c:f.name||t("fxName")}),()=>{if(was)f.paid[key]=was;else delete f.paid[key];rr()});return}
   if(e.target.dataset.k!=="rm")return;const r=e.target.closest(".ins");const idx=S.fixed.findIndex(x=>x.id===r.dataset.id);if(idx<0)return;
   const[x]=S.fixed.splice(idx,1);touch();save();render();toast(t("fxDel"),()=>{S.fixed.splice(idx,0,x);save();render()})});
@@ -1039,6 +1054,7 @@ document.getElementById("addFx").onclick=()=>{S.fixed.push({id:uid(),name:"",amo
 
 // settings
 document.getElementById("segLang").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.l;save();render()};
+document.getElementById("cycSel").onchange=e=>{S.cycStart=+e.target.value;view=curM();touch();save();render()};
 document.getElementById("cur").onchange=e=>{S.currency=e.target.value;S.curPicked=true;save();render()};
 document.getElementById("cardrows").addEventListener("change",e=>{const c=cardBy(e.target.closest(".crow").dataset.c);if(!c||!e.target.dataset.k)return;c[e.target.dataset.k]=e.target.value.trim();save();render()});
 document.getElementById("addCard").onclick=()=>{const id=uid();S.cards.push({id,ar:"بطاقة جديدة",en:"New card"});save();render();const i=document.querySelector(`#cardrows [data-c="${id}"] input`);i&&i.select()};
@@ -1121,7 +1137,7 @@ const _render=render;render=function(){_render();document.getElementById("sync")
 let lastDay=todayS();
 function dayTick(){const now=todayS();if(now===lastDay)return;const old=lastDay;lastDay=now;
   const qd=document.getElementById("qDate");if(qd.value===old)qd.value=now;
-  if(view===mOf(old)&&mOf(now)!==mOf(old)){view=mOf(now);qd.value=now}
+  if(view===cycOf(old)&&cycOf(now)!==cycOf(old)){view=cycOf(now);qd.value=now}
   render()}
 setInterval(dayTick,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayTick()});
 
