@@ -540,7 +540,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const parseNum=v=>{const s=String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(/[,٬\s]/g,"");const n=parseFloat(s);return isFinite(n)?n:0};
 const addM=(m,k)=>{const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-1+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
 // budget cycle: with a start day of 25, the January cycle runs 25 December – 24 January. Dates stay real dates.
-const cyc=()=>{try{return Math.min(28,Math.max(1,+(S&&S.cycStart)||1))}catch(e){return 1}};
+const cyc=()=>{try{return Math.min(28,Math.max(1,+(S&&S.cycStart)||25))}catch(e){return 25}};
 const cycOf=s=>{const c=cyc();return c>1&&+s.slice(8,10)>=c?addM(s.slice(0,7),1):s.slice(0,7)};
 const curM=()=>cycOf(todayS());
 // the date of day-of-month d inside cycle m (days on or after the start day fall in the month before)
