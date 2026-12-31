@@ -575,6 +575,7 @@ function migrate(st){
   if(!Array.isArray(st.accounts))st.accounts=[{id:"adib",ar:"أديب (ADIB)",en:"ADIB"},{id:"adcb",ar:"أبوظبي التجاري (ADCB)",en:"ADCB"}];
   // each bank has a current and a savings account; the first two become the current ones
   // which accounts are savings: money you move into them counts as saved (ADIB savings holds Hamad's allowance, so it is off)
+  if(!st.salCyc2){st.salCyc2=1;const c=Math.min(28,Math.max(1,+st.cycStart||25));(st.moves||[]).forEach(x=>{if(x.kind==="sal"&&x.date){const d=+x.date.slice(8,10);if(c>1&&d>=c-7)x.m=addM(x.date.slice(0,7),1)}})}
   if(!st.savAcctSet){st.savAcctSet=1;(st.accounts||[]).forEach(a=>{if(a.id==="adcbS")a.sav=true})}
   if(!st.acct4){st.acct4=1;
     const A=st.accounts,nm=(id,ar,en)=>{const a=A.find(x=>x.id===id);if(a){if(/^(أديب \(ADIB\)|أبوظبي التجاري \(ADCB\))$/.test(a.ar))a.ar=ar;if(/^(ADIB|ADCB)$/.test(a.en))a.en=en}};
@@ -692,7 +693,10 @@ function autoItems(a,m){ // every installment, fixed expense and bill of month m
   return out}
 // salary landed: recorded only when you press the button
 const salGot=(i,m)=>S.moves.find(x=>x.kind==="sal"&&x.inc===i.id&&x.m===m);
-const salDate=(i,m)=>dayIn(m,i.day);
+// money that lands in the week before the cycle starts (with a start of 25: the 18th–24th) belongs to the cycle that starts next,
+// e.g. the salary of December 24 is income of the January cycle
+const incCycOf=s=>{const c=cyc(),d=+s.slice(8,10);return c>1&&d>=c-7?addM(s.slice(0,7),1):s.slice(0,7)};
+const salDate=(i,m)=>{const c=cyc(),d=+i.day||1;if(c>1&&d>=c-7&&d<c){const p=addM(m,-1);return p+"-"+pad(Math.min(d,daysIn(p)))}return dayIn(m,d)};
 const incName=i=>(i.name||"").trim()||t("salary");
 const sumP=l=>l.reduce((s,o)=>s+Math.max(0,o.x),0),sumN=l=>l.reduce((s,o)=>s+Math.max(0,-o.x),0);
 const autoL=a=>{if(a.baseTs==null)return[];const b=ymd(new Date(a.baseTs)),out=[];
@@ -766,12 +770,12 @@ function renderDash(){
   const fmtD=ts=>new Intl.DateTimeFormat(S.lang==="ar"?"ar-u-nu-latn":"en",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}).format(new Date(ts));
   // accounts: grand total on top, then each bank with its total and its accounts. Details fold away.
   const acCard=a=>{const has=a.baseTs!=null,b=balOf(a),au=autoOut(a),o=outSince(a)+au,ii=inSince(a)+autoIn(a),nx=autoNext(a),ni=autoNextIn(a);
-    const incs=plan(cm).incomes.filter(i=>i.acct===a.id),todo=incs.filter(i=>!salGot(i,cm));
+    const sm=incCycOf(todayS()),incs=plan(sm).incomes.filter(i=>i.acct===a.id),todo=incs.filter(i=>!salGot(i,sm));
     const short=cname(a).split(" · ").pop();
     return `<div class="acct${/^adcb/.test(a.id)?" b2":""}" data-a="${esc(a.id)}"><div class="h"><b>${esc(short)}</b></div>
     <div class="bal num${has&&b<0?" neg":""}">${has?esc(money(b)):"—"}</div>
     ${has&&nx?`<small>${esc(t("acNext",{x:money(nx)}))}</small>`:""}${has&&ni?`<small>${esc(t("acNextIn",{x:money(ni)}))}</small>`:""}
-    ${incs.map(i=>{const g=salGot(i,cm);return g?`<small class="sal ok">${esc(t("salGot",{n:incName(i),x:money(g.amount),d:dShort(g.date)}))}</small>`:`<small class="sal">${esc(t("salExp",{n:incName(i),x:money(+i.amount||0),d:dShort(salDate(i,cm))}))}</small>`}).join("")}
+    ${incs.map(i=>{const g=salGot(i,sm);return g?`<small class="sal ok">${esc(t("salGot",{n:incName(i),x:money(g.amount),d:dShort(g.date)}))}</small>`:`<small class="sal">${esc(t("salExp",{n:incName(i),x:money(+i.amount||0),d:dShort(salDate(i,sm))}))}</small>`}).join("")}
     ${!has||todo.length?`<div class="btns">${has?"":`<button type="button" class="pri" data-act="set">${esc(t("acSetFirst"))}</button>`}${todo.map(i=>`<button type="button" class="pri" data-act="sal" data-i="${esc(i.id)}">${esc(t("salBtn",{n:incName(i)}))}</button>`).join("")}</div>`:""}
     ${has?`<details><summary>${esc(t("acMore"))}</summary><small>${esc(o?t("acSince",{d:fmtD(a.baseTs),x:money(o)}):t("acSince0",{d:fmtD(a.baseTs)}))+(au?" · "+esc(t("acAuto",{x:money(au)})):"")+(ii?" · "+esc(t("acIn",{x:money(ii)})):"")}</small>
       <div class="btns"><button type="button" class="ghost" data-act="set">${esc(t("acSet"))}</button><button type="button" class="ghost" data-act="wd">${esc(t("acWd"))}</button><a class="ghost btn" href="#transfers">${esc(t("acTr"))}</a></div></details>`:""}</div>`};
@@ -807,7 +811,7 @@ function renderDash(){
       if(isW(f)){d=fxOcc(f,view).find(x=>{const k=daysTo(x);return k>=0&&k<=2&&!(f.paid||{})[x]})||""}
       else if(f.day&&!paidOn(f,view)){const x=dayIn(view,f.day),k=daysTo(x);if(k>=0&&k<=2)d=x}
       return d?[f,d]:null}).filter(Boolean):[];
-  if(view===cm)plan(cm).incomes.filter(i=>i.acct&&acctBy(i.acct)&&!salGot(i,cm)&&daysTo(salDate(i,cm))<=0).forEach(i=>al.push(["w",t("salLate",{n:incName(i),d:dShort(salDate(i,cm)),a:cname(acctBy(i.acct))})]));
+  if(view===cm){const sm=incCycOf(now);plan(sm).incomes.filter(i=>i.acct&&acctBy(i.acct)&&!salGot(i,sm)&&daysTo(salDate(i,sm))<=0).forEach(i=>al.push(["w",t("salLate",{n:incName(i),d:dShort(salDate(i,sm)),a:cname(acctBy(i.acct))})]))}
   if(false&&fSoon.length)al.push(["w",t("fxSoon",{c:fSoon.map(([f,d])=>{const k=daysTo(d);return(f.name||t("fxName"))+" — "+dShort(d)+" ("+(k===0?t("vrDueToday"):k===1?t("vrDueTmr"):k===2&&S.lang==="ar"?"بعد يومين":t("vrDueIn",{n:k}))+")"}).join(S.lang==="ar"?"، ":", ")})]);
   if(iSoon.length)al.push(["w",t("instSoon",{c:iSoon.map(i=>{const v={due:i.day};return(i.name||t("instName"))+" — "+dueStr(v,view)+" ("+dueRel(v,view)+")"}).join(S.lang==="ar"?"، ":", ")})]);
   if(soon.length)al.push(["w",t("vrSoon",{c:soon.map(v=>vrLabel(v)+" — "+dueStr(v,view)+" ("+dueRel(v,view)+")").join(S.lang==="ar"?"، ":", ")})]);
@@ -853,7 +857,7 @@ function renderCr(){
   T.innerHTML=S.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===to?"selected":""}>${esc(cname(a))}</option>`).join("");crBal();
   const d=document.getElementById("crDate");if(!d.value||cycOf(d.value)!==view)d.value=view===curM()?todayS():cycFirst(view);
   // money in: what you added here, and salaries you marked as landed
-  const list=S.moves.filter(m=>(m.kind==="in"||m.kind==="sal")&&m.to&&cycOf(m.date)===view).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  const list=S.moves.filter(m=>(m.kind==="in"&&m.to&&cycOf(m.date)===view)||(m.kind==="sal"&&m.to&&(m.m||incCycOf(m.date))===view)).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
   document.getElementById("crTot").textContent=list.length?money(list.reduce((x,m)=>x+m.amount,0)):"";
   document.getElementById("crs").innerHTML=list.length?list.map(m=>{const inc=m.kind==="sal"&&plan(m.m||view).incomes.find(i=>i.id===m.inc);
     return `<div class="tx" data-id="${esc(m.id)}"><span class="m">${esc(m.kind==="sal"?(inc?incName(inc):t("salary")):(m.note||t("crIn")))}<small>${esc(cname(acctBy(m.to)||{ar:"?",en:"?"}))} · ${esc(dShort(m.date))}</small></span><b class="num pos">+${esc(money(m.amount))}</b><button type="button" class="lb" data-k="del" aria-label="${esc(t("del2"))}">✕</button></div>`}).join(""):`<p class="note">${esc(t("crNone"))}</p>`;
@@ -1116,7 +1120,7 @@ numD.addEventListener("close",()=>{if(numRes){const r=numRes;numRes=null;r(null)
 document.getElementById("accts").onclick=async e=>{const b=e.target.closest("button[data-act]");if(!b)return;const a=acctBy(b.closest(".acct").dataset.a);if(!a)return;
   if(b.dataset.act==="set"){const v=await askNum(t("acSetQ",{a:cname(a)}),t("acSetP"),a.baseTs!=null?Math.round(balOf(a)*100)/100:"");if(v==null)return;
     const prev={base:a.base,baseTs:a.baseTs};a.base=v;a.baseTs=Date.now();touch();save();render();toast(t("acSaved"),()=>{a.base=prev.base;if(prev.baseTs==null)delete a.baseTs;else a.baseTs=prev.baseTs;save();render()})}
-  else if(b.dataset.act==="sal"){const cm=curM(),i=plan(cm).incomes.find(x=>x.id===b.dataset.i);if(!i||salGot(i,cm))return;
+  else if(b.dataset.act==="sal"){const cm=incCycOf(todayS()),i=plan(cm).incomes.find(x=>x.id===b.dataset.i);if(!i||salGot(i,cm))return;
     const v=await askNum(t("salQ",{n:incName(i),a:cname(a)}),t("salP"),+i.amount||"");if(!(v>0))return;
     const m={id:uid(),kind:"sal",inc:i.id,m:cm,to:a.id,amount:v,ts:Date.now(),date:todayS()};S.moves.push(m);touch();save();render();
     toast(t("salDone",{n:incName(i)})+" · "+money(v),()=>{S.moves=S.moves.filter(x=>x.id!==m.id);save();render()})}
