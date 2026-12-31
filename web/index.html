@@ -1226,19 +1226,21 @@ askD.addEventListener("close",()=>{if(askRes&&!askD.open){const r=askRes;askRes=
 // make sure card c has a credit card bill to land on
 function linkCcBill(c){if(S.vars.some(x=>x.kind==="cc"&&x.card===c))return;const free=S.vars.find(x=>x.kind==="cc"&&!x.card);
   if(free)free.card=c;else S.vars.push({id:uid(),kind:"cc",name:"",card:c,g:"cards",start:view,amounts:{}})}
+// after a window closes, find the item again: your data may have been reloaded from your account meanwhile
+const reVar=v=>S.vars.find(x=>x.id===v.id)||v;
 async function choosePlace(v){const ks=KPLACES[v.kind];if(!ks)return;
   const k=await ask(t("placeQ"),t((VKINDS.find(x=>x[0]===v.kind)||VKINDS[0])[1]),ks.map(k=>[k,placeName(k)]));
-  if(k){v.place=k;touch();save();renderVr();renderDash();renderPay()}}
+  v=reVar(v);if(k){v.place=k;touch();save();renderVr();renderDash();renderPay()}}
 async function choosePay(v){
-  const m=await ask(t("payQ"),vrLabel(v),[["cash",t("cash")],["card",t("credit")]]);
+  v=reVar(v);const m=await ask(t("payQ"),vrLabel(v),[["cash",t("cash")],["card",t("credit")]]);v=reVar(v);
   if(m==="card"){
-    const c=await ask(t("bankQ"),vrLabel(v),S.cards.map(c=>[c.id,cname(c)]));
+    const c=await ask(t("bankQ"),vrLabel(v),S.cards.map(c=>[c.id,cname(c)]));v=reVar(v);
     if(c){v.pay="card";v.card=c;linkCcBill(c);touch();save();renderVr();renderDash();renderPay();toast(t("nextCC",{b:cname(cardBy(c))}));return}
   }
   if(m==="cash"||!v.pay){v.pay="cash";delete v.card}
   touch();save();renderVr();renderDash();renderPay();
 }
-async function chooseBank(v){const c=await ask(t("bankQ"),vrLabel(v),S.cards.map(c=>[c.id,cname(c)]));if(!c)return;v.card=c;touch();save();renderVr();renderDash();renderPay()}
+async function chooseBank(v){const c=await ask(t("bankQ"),vrLabel(v),S.cards.map(c=>[c.id,cname(c)]));v=reVar(v);if(!c)return;v.card=c;touch();save();renderVr();renderDash();renderPay()}
 vrEl.addEventListener("click",e=>{const k=e.target.closest("[data-k]")?.dataset.k;
   if(k==="paid"){const v=S.vars.find(x=>x.id===e.target.closest(".ins").dataset.id);if(!v)return;v.paid=v.paid||{};const was=v.paid[view];
     if(was)delete v.paid[view];else v.paid[view]=view===curM()?todayS():dayIn(view,v.due);
